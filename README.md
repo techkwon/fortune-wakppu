@@ -57,8 +57,8 @@ API 키 하나만 있으면 돼요. 휴대폰으로도 할 수 있어요.
 
 언어마다 주소(`/ko/` `/en/` `/ja/` `/zh-hans/` `/zh-hant/`)와 소개 쪽(`/ko/guide/`)이 있고, 사이트 지도(`/sitemap.xml`)와 `robots.txt`도 저절로 나와요. 검색 회사에 알리는 일만 직접 하면 돼요.
 
-1. [구글 서치 콘솔](https://search.google.com/search-console)이나 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에 내 게임 주소를 넣고, 'HTML 태그'로 확인하기를 골라요.
-2. 태그의 `content` 안에 있는 글자만 `wrangler.jsonc`의 `GOOGLE_CODE`나 `NAVER_CODE`에 넣어요. 이 글자는 비밀이 아니에요.
+1. [구글 서치 콘솔](https://search.google.com/search-console)이나 [네이버 서치어드바이저](https://searchadvisor.naver.com/)에 내 게임 주소를 넣고, 'HTML 파일'로 확인하기를 골라요.
+2. 받은 파일의 이름만 `wrangler.jsonc`의 `GOOGLE_FILE`이나 `NAVER_FILE`에 적어요. 'HTML 태그'를 골랐으면 `content` 안의 글자를 `GOOGLE_CODE`나 `NAVER_CODE`에 적어요. 둘 다 비밀이 아니에요.
 3. 확인되면 사이트맵 칸에 `sitemap.xml`을 넣어요.
 
 ## 개인정보

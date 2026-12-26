@@ -34,6 +34,7 @@ export class Meter extends DurableObject { // 온 세상에 하나. 날마다(�
 async function screen(req, env, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return say('other', 405); const p = url.pathname, o = url.origin, send = (body, type, more = {}, status = 200) => new Response(req.method === 'HEAD' ? null : body, { status, headers: { ...HEAD, 'content-type': type + '; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', ...more } });
   if (p === '/robots.txt') return send(robots(o), 'text/plain', { 'cache-control': 'public, max-age=3600' }); if (p === '/sitemap.xml') return send(sitemap(o, DAY), 'application/xml', { 'cache-control': 'public, max-age=3600' });
+  const proof = [env.GOOGLE_FILE, env.NAVER_FILE].find(f => /^(google|naver)[0-9a-z]{8,64}\.html$/.test(f || '') && p === '/' + f); if (proof) return send(`${proof.slice(0, proof[0] === 'g' ? 6 : 5)}-site-verification: ${proof}`, 'text/html'); // 검색 회사의 확인 파일. 이름만 설정에 적으면 된다
   if (p === '/share.jpg' || p === '/icon.png') return Response.redirect(o + (p === '/icon.png' ? '/icon-512.png' : '/share/' + choose(req).toLowerCase() + '.jpg'), 301); // 예전 그림 주소
   const m = /^\/manifest\/([a-z-]+)\.webmanifest$/.exec(p), app = m && manifest(m[1]); if (app) return send(JSON.stringify(app), 'application/manifest+json', { 'cache-control': 'public, max-age=3600' });
   const at = route(p); if (!at) return p.startsWith('/api/') || /\.\w+$/.test(p) ? say('other', 404) : send(lost(choose(req)), 'text/html', {}, 404); if (at.to) return Response.redirect(o + at.to + url.search, 301);

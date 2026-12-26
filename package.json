@@ -21,6 +21,8 @@
       "PLACE_MAX": { "description": "한 인터넷(학교 와이파이처럼 같이 쓰는 곳)의 하루 점괘 수. 그대로 두어도 돼요." },
       "MINUTE_MAX": { "description": "한 인터넷의 1분 점괘 수. 그대로 두어도 돼요." },
       "OPEN": { "description": "1이면 점괘를 봐요. 0으로 바꾸면 점괘만 쉬어요. 그대로 두어도 돼요." },
+      "GOOGLE_FILE": { "description": "비워 두세요. 나중에 구글 검색에 등록할 때 써요." },
+      "NAVER_FILE": { "description": "비워 두세요. 나중에 네이버 검색에 등록할 때 써요." },
       "GOOGLE_CODE": { "description": "비워 두세요. 나중에 구글 검색에 등록할 때 써요." },
       "NAVER_CODE": { "description": "비워 두세요. 나중에 네이버 검색에 등록할 때 써요." }
     }

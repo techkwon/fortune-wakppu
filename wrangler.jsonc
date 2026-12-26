@@ -17,8 +17,10 @@
     "PLACE_MAX": "300",   // 한 인터넷(학교, 회사)의 하루 횟수
     "MINUTE_MAX": "40",   // 한 인터넷의 1분 횟수
     "OPEN": "1",          // "0"이면 점괘만 쉰다(부수기와 도감은 그대로)
-    "GOOGLE_CODE": "",    // 구글 서치 콘솔의 확인 글자(비밀 아님). 비워 두면 안 나온다
-    "NAVER_CODE": ""      // 네이버 서치어드바이저의 확인 글자
+    "GOOGLE_FILE": "",    // 구글 서치 콘솔이 준 확인 파일의 이름(google….html). 비밀이 아니다. 비워 두면 안 나온다
+    "GOOGLE_CODE": "",    // 파일 대신 HTML 태그를 골랐을 때 content 안의 글자
+    "NAVER_FILE": "",     // 네이버 서치어드바이저가 준 확인 파일의 이름(naver….html)
+    "NAVER_CODE": ""      // 파일 대신 HTML 태그를 골랐을 때 content 안의 글자
   },
   // 손님 기록을 남기지 않는다
   "observability": { "enabled": false }
