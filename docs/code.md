@@ -7,7 +7,7 @@
 3. `server/worker.js`가 숫자를 살피고, 오늘 몫을 세고, `server/question.js`가 물음 글을 지어 Claude에게 물어요.
 4. 오는 글은 그대로 화면으로 흘러가요. 앞부분(제목, 세 줄, 행운템)이 먼저 나오고 긴 풀이가 이어져요.
 
-`npm run build`(= `build.mjs`)는 `web/`을 `dist/public`으로 옮기고, 물음 글에 쓰는 파일만 묶어 `dist/brain.js`를 만들어요. `web/`은 고치지 않아요.
+`npm run build`(= `build.mjs`)는 `web/`과 `art/`를 `dist/public`으로 옮기고(화면 코드는 `game.js` 하나로 묶어요), 물음 글에 쓰는 파일만 묶어 `dist/brain.js`를 만들어요. `web/`은 고치지 않아요.
 
 ## 파일
 
@@ -28,8 +28,12 @@
 | `web/words.js`, `lang/` | 언어 고르기와 언어마다의 글 |
 | `server/worker.js` | Cloudflare에서 도는 서버. 하루 횟수는 Durable Object `Meter`가 세요 |
 | `server/question.js` | 받은 숫자를 살피고 물음 글로 바꾸기 |
+| `server/pages.js`, `say.js` | 언어마다의 주소, 제목과 소개 글, 소개 쪽, 사이트 지도, 앱 정보 |
 | `server/regions.js` | 점괘를 불러도 되는 나라 |
 | `server/head.mjs` | 보안 머리글 |
+| `web/guide.css` | 소개 쪽과 없는 주소 화면의 모양 |
+| `art/` | 링크 미리보기 그림, 파비콘과 앱 아이콘 |
+| `build.mjs`, `pack.mjs` | 올릴 파일 만들기 |
 | `test/` | 가짜 Claude로 서버 시험하기(`npm test`) |
 | `tools/` | 볼 그림, 음악, 번체 바꾸기, 단단함과 모양 비율 재기 |
 

@@ -4,7 +4,7 @@
   "name": "fortune-wakppu",
   "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
-  // 첫 화면은 링크 미리보기에 주소를 채우려고, /api는 점괘를 부르려고 서버를 거친다. 나머지 파일은 Cloudflare가 바로 준다
+  // 화면과 소개 쪽은 언어마다 글과 주소를 채우려고, /api는 점괘를 부르려고 서버를 거친다. 그림, 소리, 코드 파일은 Cloudflare가 바로 준다
   "assets": { "directory": "./dist/public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
   // Claude가 안 되는 지역의 기계에서 부르지 않게 도쿄 가까이에서 돌린다
   "placement": { "region": "aws:ap-northeast-1" },
@@ -16,7 +16,9 @@
     "PERSON_MAX": "30",   // 한 기기의 하루 횟수
     "PLACE_MAX": "300",   // 한 인터넷(학교, 회사)의 하루 횟수
     "MINUTE_MAX": "40",   // 한 인터넷의 1분 횟수
-    "OPEN": "1"           // "0"이면 점괘만 쉰다(부수기와 도감은 그대로)
+    "OPEN": "1",          // "0"이면 점괘만 쉰다(부수기와 도감은 그대로)
+    "GOOGLE_CODE": "",    // 구글 서치 콘솔의 확인 글자(비밀 아님). 비워 두면 안 나온다
+    "NAVER_CODE": ""      // 네이버 서치어드바이저의 확인 글자
   },
   // 손님 기록을 남기지 않는다
   "observability": { "enabled": false }

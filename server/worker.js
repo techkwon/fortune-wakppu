@@ -1,10 +1,12 @@
 /* 포춘 왁뿌의 서버(Cloudflare Workers).
-   화면 파일은 Cloudflare가 바로 주고, 이 코드는 두 가지만 맡는다. 첫 화면의 링크 미리보기에 실제 주소를 채우는 것과 /api/fortune: 화면에서 온 숫자를 살피고 → 오늘 몫이 남았는지 세고 → 물음을 지어 Claude에게 묻고 → 오는 글을 그대로 흘려보낸다.
+   그림, 소리, 화면 코드는 Cloudflare가 바로 주고, 이 코드는 두 가지만 맡는다. 언어마다 첫 화면과 소개 쪽을 채워 주는 것(pages.js)과 /api/fortune: 화면에서 온 숫자를 살피고 → 오늘 몫이 남았는지 세고 → 물음을 지어 Claude에게 묻고 → 오는 글을 그대로 흘려보낸다.
    API 키는 Cloudflare의 비밀 칸(ANTHROPIC_API_KEY)에만 있다. 적은 글, 띠와 별자리, 점괘는 어디에도 적어 두지 않는다. */
 import Anthropic from '@anthropic-ai/sdk';
 import { DurableObject } from 'cloudflare:workers';
 import { question, ask } from './question.js';
 import { HEAD } from './head.mjs';
+import { route, choose, game, about, lost, robots, sitemap, manifest } from './pages.js';
+import { DAY } from './say.js';
 import { allowed } from './regions.js';
 
 const say = (code, status = 200) => Response.json({ code }, { status, headers: { 'cache-control': 'no-store' } });
@@ -28,19 +30,30 @@ export class Meter extends DurableObject { // 온 세상에 하나. 날마다(�
   today() { const day = Meter.day(); return { day, all: this.get(day, 'all') }; }
 }
 
+/* ---------- 화면 ---------- */
+async function screen(req, env, url) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return say('other', 405); const p = url.pathname, o = url.origin, send = (body, type, more = {}, status = 200) => new Response(req.method === 'HEAD' ? null : body, { status, headers: { ...HEAD, 'content-type': type + '; charset=utf-8', 'cache-control': 'public, max-age=0, must-revalidate', ...more } });
+  if (p === '/robots.txt') return send(robots(o), 'text/plain', { 'cache-control': 'public, max-age=3600' }); if (p === '/sitemap.xml') return send(sitemap(o, DAY), 'application/xml', { 'cache-control': 'public, max-age=3600' });
+  if (p === '/share.jpg' || p === '/icon.png') return Response.redirect(o + (p === '/icon.png' ? '/icon-512.png' : '/share/' + choose(req).toLowerCase() + '.jpg'), 301); // 예전 그림 주소
+  const m = /^\/manifest\/([a-z-]+)\.webmanifest$/.exec(p), app = m && manifest(m[1]); if (app) return send(JSON.stringify(app), 'application/manifest+json', { 'cache-control': 'public, max-age=3600' });
+  const at = route(p); if (!at) return p.startsWith('/api/') || /\.\w+$/.test(p) ? say('other', 404) : send(lost(choose(req)), 'text/html', {}, 404); if (at.to) return Response.redirect(o + at.to + url.search, 301);
+  const lang = at.lang || choose(req), info = { origin: o, path: at.lang ? p : '/', codes: { google: env.GOOGLE_CODE, naver: env.NAVER_CODE } }, extra = { 'content-language': lang, ...(at.lang ? {} : { vary: 'Accept-Language' }) };
+  if (at.kind === 'guide') return send(about(lang, info), 'text/html', extra); const page = await env.ASSETS.fetch(new Request(o + '/')); return page.ok ? send(game(await page.text(), lang, info), 'text/html', extra) : page;
+}
+
 const limits = env => { const n = (k, d) => { const v = parseInt(env[k], 10); return v >= 0 ? v : d; }; return { all: n('DAY_MAX', 500), me: n('PERSON_MAX', 30), ip: n('PLACE_MAX', 300), minute: n('MINUTE_MAX', 40) }; };
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/') { const page = await env.ASSETS.fetch(req); if (!page.ok) return page; const h = new Headers(page.headers); for (const k in HEAD) h.set(k, HEAD[k]); h.delete('etag'); h.delete('content-length'); h.set('cache-control', 'public, max-age=0, must-revalidate'); return new Response((await page.text()).replaceAll('__SITE__', url.origin), { headers: h }); }
-    if (url.pathname !== '/api/fortune') return say('other', 404); if (req.method !== 'POST') return say('other', 405);
+    if (url.pathname !== '/api/fortune') return screen(req, env, url);
+    if (req.method !== 'POST') return say('other', 405);
     const from = req.headers.get('origin'); if (!from || new URL(from).host !== url.host) return say('other', 403); // 다른 사이트가 우리 점괘를 가져다 쓰지 못하게
     const key = (env.ANTHROPIC_API_KEY || '').trim(); /* 붙여 넣을 때 딸려 온 빈칸은 뗀다 */ if (env.OPEN === '0' || !key) return say('closed', 503); if (!allowed(req.cf && req.cf.country)) return say('region', 451);
     let q; try { const t = await req.text(); if (t.length > 6000) throw 'bad'; q = question(JSON.parse(t)); q.me = JSON.parse(t).me; } catch (e) { return say('other', 400); } if (q.code) return say(q.code, 422);
     const meter = env.METER.get(env.METER.idFromName('one'), { locationHint: 'apac' }); let ok; try { ok = await meter.take(req.headers.get('cf-connecting-ip') || 'local', /^[0-9a-f]{24}$/.test(q.me || '') ? q.me : '', limits(env)); } catch (e) { return say('rate_limited', 503); } if (ok.code) return say(ok.code, 429); // 셀 수 없으면 부르지도 않는다
     try {
       const claude = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 60e3, ...(env.TEST_API ? { baseURL: env.TEST_API } : {}) });
-      const res = await ask(claude, q.prompt, req.signal);
+      const res = await ask(claude, q, req.signal);
       return new Response(res.body, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' } }); // 풀어 보지 않고 그대로 흘려보낸다. 거절과 끊김은 화면이 알아본다
     } catch (e) {
       try { await meter.back(ok); } catch (x) {} const s = e instanceof Anthropic.APIError ? e.status : 0; console.error('claude', s || e && e.name); // 물음이나 글은 남기지 않는다

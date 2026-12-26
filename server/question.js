@@ -11,8 +11,8 @@ export function question(j) { // 화면이 보낸 것 → { prompt } | { code }.
   let born = null; if (j.born) { const a = int(j.born[0], 0, 11), b = int(j.born[1], 0, 11); born = WakBirth.send({ animal: WakBirth.ANIMAL[a], star: WakBirth.STARS[b] }, r.seed % 9); }
   let day = null; if (j.day) { const d = j.day; day = { m: int(d.m, 1, 12), d: int(d.d, 1, 31), week: T.day.week[int(d.w, 0, 6)], off: !!d.off, part: int(d.part, 0, 3), last: line(d.last || '', 60) }; }
   const x = T.balls && T.balls[j.ball], ball = { id: j.ball, name: x ? x[0] : BALL[j.ball] };
-  return { prompt: WakFortune.prompt(r, ball, { topic, born, recent, tone: int(j.tone, 0, 99), day }) };
+  const o = { topic, born, recent, tone: int(j.tone, 0, 99), day }; return { prompt: WakFortune.prompt(r, ball, o), form: WakFortune.form(WakFortune.facts(r).length, { born, day, free: topic.id === 'free' }) };
 }
 export const MODEL = WakFortune.MODEL;
-// Claude에게 보내는 설정. 짧은 글이라 생각은 조금만(effort low)
-export const ask = (claude, prompt, signal) => claude.messages.create({ model: MODEL, max_tokens: 4000, stream: true, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] }, { signal }).asResponse();
+// Claude에게 보내는 설정. 생각은 끈다. 켜 두면 생각만 하다 4000칸을 다 쓰고 점괘가 한 글자도 안 나올 때가 있다. 끄면 첫 글도 바로 나온다. 답은 정해 둔 틀(form)대로만 온다
+export const ask = (claude, { prompt, form }, signal) => claude.messages.create({ model: MODEL, max_tokens: 4000, stream: true, thinking: { type: 'disabled' }, output_config: { effort: 'low', format: { type: 'json_schema', schema: form } }, messages: [{ role: 'user', content: prompt }] }, { signal }).asResponse();

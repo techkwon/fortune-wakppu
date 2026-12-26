@@ -18,6 +18,7 @@
   }
   function fit(c, t, font, wide, most, from, to, tall = 1e9, gap = 1.14) { // 칸에 들어가는 가장 큰 글자. 줄 수를 바꿔 가며 찾는다
     let win = null; for (let n = 1; n <= most; n++) { for (let s = from; s >= to; s -= 2) { c.font = font.replace('$', s + 'px'); const L = even(c, t, n); if (L.length < n && n > 1) break; if (L.every(x => c.measureText(x).width <= wide) && L.length * s * gap <= tall) { if (!win || s > win.s * 1.12) win = { L, s }; break; } } }
+    for (let s = to - 2; !win && s >= to * .6; s -= 2) { c.font = font.replace('$', s + 'px'); const L = split(c, t, wide); if (L.length <= most && L.length * s * gap <= tall && L.every(x => c.measureText(x).width <= wide)) win = { L, s }; } // 아주 긴 제목은 조금 더 작게
     if (!win) { c.font = font.replace('$', to + 'px'); win = { L: split(c, t, wide), s: to }; } c.font = font.replace('$', win.s + 'px'); return win;
   }
   const put = (c, L, x, y, step) => L.forEach((t, i) => c.fillText(t, x, y + i * step));

@@ -12,16 +12,21 @@
     for (const x of list || []) { const s = String(x).toLowerCase(), a = s.split(/[-_]/)[0]; if (['ko', 'en', 'ja'].includes(a)) return a; if (['zh', 'yue', 'cmn'].includes(a)) return /hans/.test(s) ? 'zh-Hans' : /hant|-tw|-hk|-mo|^yue/.test(s) ? 'zh-Hant' : 'zh-Hans'; } return 'en';
   }
   const saved = () => { try { const v = localStorage.getItem(KEY); return known(v) ? v : null; } catch (e) { return null; } };
-  const src = id => `lang/${id}.js`, tag = (url, ok, no) => { const s = document.createElement('script'); s.src = url; s.async = false; if (ok) s.onload = ok; if (no) s.onerror = no; document.head.append(s); };
+  let V = '', deck = null; const src = id => `lang/${id}.js${V}`, tag = (url, ok, no) => { const s = document.createElement('script'); s.src = url; s.async = false; if (ok) s.onload = ok; if (no) s.onerror = no; document.head.append(s); };
   const W = {
     LANGS, pick, get lang() { return lang; }, get t() { return packs[lang]; }, get(id) { return packs[id]; },
     add(id, pack) { packs[id] = pack; if (id === lang) W.use(id); },
     use(id) { lang = id; cut = null; const t = packs[id]; if (!t) return; if (root.document) { document.documentElement.lang = t.html; W.font(t); } for (const f of hooks) f(t); },
     on(f) { hooks.push(f); if (packs[lang]) f(packs[lang]); },
     load(id) { return new Promise((ok, no) => { if (packs[id]) return ok(packs[id]); tag(src(id), () => packs[id] ? ok(packs[id]) : no(), no); }); }, // 다른 언어로 바꿀 때 그 파일만 더 받는다
-    keep(id) { try { localStorage.setItem(KEY, id); } catch (e) {} },
-    font(t) { const l = document.getElementById('fonts'), u = `https://fonts.googleapis.com/css2?${t.fonts}&display=swap`; if (l && l.getAttribute('href') !== u) l.setAttribute('href', u); const st = document.documentElement.style; for (const k in t.css) st.setProperty('--' + k, t.css[k]); }, // 그 언어에서 쓰는 글꼴만 받는다
-    boot(me) { lang = saved() || pick(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]); const next = me && me.dataset.then; if (next) { tag(src(lang)); for (const f of next.split(' ')) tag(f); } },
+    keep(id) { try { localStorage.setItem(KEY, id); } catch (e) {} const L = root.location, at = L && L.pathname; if (at && LANGS.some(l => W.path(l.id) === at)) try { root.history.replaceState(null, '', W.path(id)); } catch (e) {} }, // 언어 주소에 있었다면 주소도 같이 바꾼다
+    font(t) { const l = document.getElementById('fonts'), u = `https://fonts.googleapis.com/css2?${t.fonts}&display=swap`; if (l && l.getAttribute('href') !== u) l.setAttribute('href', u); deck = null; const st = document.documentElement.style; for (const k in t.css) st.setProperty('--' + k, t.css[k]); }, // 그 언어에서 쓰는 글꼴만 받는다
+    path: id => `/${id.toLowerCase()}/`, // 언어마다 있는 주소. 그 주소로 들어오면 그 언어로 연다
+    cards() { // 카드에만 쓰는 글꼴표. 처음 화면을 늦추지 않게 나중에 받는다
+      if (deck || !root.document || !W.t.fonts2) return deck || Promise.resolve(); let l = document.getElementById('fonts2'); if (!l) { l = document.createElement('link'); l.id = 'fonts2'; l.rel = 'stylesheet'; document.head.append(l); }
+      return deck = new Promise(ok => { l.onload = l.onerror = () => ok(); setTimeout(ok, 4000); l.href = `https://fonts.googleapis.com/css2?${W.t.fonts2}&display=swap`; });
+    },
+    boot(me) { const d = me ? me.dataset : {}; V = d.v ? '?v=' + d.v : ''; lang = d.path && d.path !== '/' && known(d.lang) ? d.lang : saved() || pick(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]); const next = d.then; if (next) { tag(src(lang)); for (const f of next.split(' ')) tag(f); } },
     /* 글자 재기와 자르기 */
     em: s => [...String(s)].reduce((a, c) => a + (/[가-힣]/.test(c) ? .92 : /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uff60\u3000-\u30ff]/.test(c) ? 1 : c === ' ' ? .28 : (/[ilIjt.,:;!'’|]/.test(c) ? .34 : /[mwMW%]/.test(c) ? .85 : /[A-Z]/.test(c) ? .68 : /\d/.test(c) ? .62 : .56) * (W.t && W.t.lat || 1)), 0) || 1, // 큰 글씨가 몇 글자 너비인지 어림한다
     parts(s) { // 줄을 바꿔도 되는 자리에서 나눈다. 한국어와 영어는 띄어쓰기, 일본어와 중국어는 낱말

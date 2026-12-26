@@ -35,25 +35,31 @@
   function prompt(r, ball, { topic, born = null, recent = [], tone = 0, day = null }) { // day(오늘의 운세): { m, d, week 요일 이름, off 주말인지, part 0 아침 1 낮 2 저녁 3 밤, last 어제 제목 }
     const T = A(), pick = k => { let s = (r.seed + k * 7919) | 0; s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d); s = Math.imul(s ^ s >>> 12, 0x297a2d39); return (s ^ s >>> 15) >>> 0; }, old = day ? [...new Set([...(day.last ? [day.last] : []), ...recent])] : recent, free = topic.id === 'free', n = facts(r).length;
     const spot = apart(!day ? T.place : day.part === 3 ? T.night : (day.part === 2 ? T.eve : T.place).filter(p => !(day.off && T.shut.includes(p))), old), thing = apart(free || topic.id === 'health' ? T.thing.filter(x => !T.measure.includes(x)) : T.thing, old), easy = T.easy[pick(3) % T.easy.length]; // 장면이 한쪽으로 쏠리지 않게 장소와 소재를 판마다 하나씩 뽑는다. 몸을 재는 이야기로 새지 않게 줄자와 거울은 뺀다
-    const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], at: k => spot[(pick(1) + k * 7) % spot.length], thing: thing[pick(2) % thing.length], easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map(() => '"..."').join(',') };
+    const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], at: k => spot[(pick(1) + k * 7) % spot.length], thing: thing[pick(2) % thing.length], easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map((_, i) => `"${i + 1}":"..."`).join(','), eg: (day ? T.whend : T.whens)[pick(4) % (day ? T.whend : T.whens).length], egm: T.mates[pick(5) % T.mates.length], nook: T.nook[pick(6) % T.nook.length] };
     c.rules = T.rules(c); return day ? T.daily(c) : T.yearly(c);
   }
+  function form(n, { born = null, day = null, free = false } = {}) { // Claude의 답이 지킬 틀(JSON 스키마). 문장 수와 칸의 차례를 여기서 정해 두면 앞부분이 늘 먼저 오고 빠지는 글이 없다
+    const L = A().aim(day), S = k => ({ type: 'string', description: L[k] || L.year }), box = p => ({ type: 'object', properties: p, required: Object.keys(p), additionalProperties: false }), rows = k => box(Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1), S(k)])));
+    const o = box({ head: S('head'), lines: rows('line'), item: S('item'), next: rows('next'), ...Object.fromEntries(['sum', 'when', 'mate', 'todo', ...(born ? ['me', ...(day ? ['mood', 'people', 'task', 'rest'] : ['spring', 'summer', 'fall', 'winter'])] : [])].map(k => [k, S(k)])) });
+    return free ? { anyOf: [o, box({ care: { type: 'boolean' } }), box({ no: { type: 'boolean' } })] } : o;
+  }
+  const rows = x => Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]) : []; // {"1":"...","2":"..."}도 ["...","..."]도 받는다
   const fits = (x, [a, b]) => x.length >= a && x.length <= b;
-  const tidy = x => typeof x === 'string' ? x.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim() : '', bare = x => tidy(x).replace(/[.。]$/, ''), odd = (why, text) => { throw { code: 'odd', why, text }; };
+  const tidy = x => typeof x === 'string' ? A().soft.reduce((t, [a, b]) => t.replace(a, b), x).replace(/<\/?[a-z][^<>]{0,20}>/gi, ' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').replace(/[}\]\s]+$/, '').replace(/^([^“"]*)[”"]$/, '$1').replace(/[.。]([!?！？])$/, '$1').trim() : '', bare = x => tidy(x).replace(/[.。]$/, ''), odd = (why, text) => { throw { code: 'odd', why, text }; };
   const clean = (T, all) => { if (!T.pure(all)) odd('고른 언어가 아님', all); const bad = [['겁', 'fear'], ['건강', 'care'], ['큰 결정', 'big'], ['장담', 'trust']].find(([, k]) => T.bad[k].test(all)); if (bad) odd(bad[0], all); };
   function front(j, deep, want) { // 먼저 오는 앞부분(제목, 세 줄, 행운템)의 검사. 이것만 통과하면 나머지를 기다리지 않고 보여 준다. 카드와 영상에 실리는 글도 이것이 전부다
-    const T = A(), Z = T.size, S = WORDS.t.split || '', leak = deep ? T.leak(deep) : [], o = { head: tidy(j.head).replace(/^["'“「『]|["'”」』]$/g, '').replace(/[.。]$/, ''), lines: Array.isArray(j.lines) ? j.lines.map(tidy) : [], item: bare(j.item) }; o.body = o.lines.join(S);
+    const T = A(), Z = T.size, S = WORDS.t.split || '', leak = deep ? T.leak(deep) : [], o = { head: tidy(j.head).replace(/^["'“「『]|["'”」』]$/g, '').replace(/[.。]$/, ''), lines: rows(j.lines).map(tidy), item: bare(j.item) }; o.body = o.lines.join(S);
     if (o.lines.length !== want || o.lines.some(x => !fits(x, Z.line))) odd('줄 수나 길이'); if (leak.some(x => (o.head + o.body + o.item).includes(x))) odd('카드에 실릴 글에 띠나 별자리'); if (!fits(o.head, Z.head) || !fits(o.body, Z.body) || !fits(o.item, Z.item)) odd('길이');
     clean(T, [o.head, ...o.lines, o.item].join(' ')); if (T.shape.test(o.body)) odd('모양 이야기가 섞임', o.body); return o; // 모양 이야기는 화면이 잰 값으로 따로 적는다. 글에 섞이면 어긋날 수 있어 받지 않는다
   }
   const NONE = { next: null, sum: '', when: '', mate: '', todo: '', more: null }; // 긴 글이 없는 점괘
   function sofar(t) { // 아직 쓰는 중인 답에서 앞부분만 꺼낸다. 다 안 왔으면 null
-    const Q = '"(?:[^"\\\\]|\\\\.)*"', at = (k, v) => { const m = new RegExp(`"${k}"\\s*:\\s*(${v})`).exec(t); return m && m[1]; }, h = at('head', Q), l = at('lines', `\\[\\s*${Q}(?:\\s*,\\s*${Q})*\\s*\\]`), i = at('item', Q); if (!h || !l || !i) return null; try { return JSON.parse(`{"head":${h},"lines":${l},"item":${i}}`); } catch (e) { return null; }
+    const Q = '"(?:[^"\\\\]|\\\\.)*"', at = (k, v) => { const m = new RegExp(`"${k}"\\s*:\\s*(${v})`).exec(t); return m && m[1]; }, h = at('head', Q), l = at('lines', `\\[\\s*${Q}(?:\\s*,\\s*${Q})*\\s*\\]|\\{\\s*"\\d+"\\s*:\\s*${Q}(?:\\s*,\\s*"\\d+"\\s*:\\s*${Q})*\\s*\\}`), i = at('item', Q); if (!h || !l || !i) return null; try { return JSON.parse(`{"head":${h},"lines":${l},"item":${i}}`); } catch (e) { return null; }
   }
   function check(t, deep, want = 3, soft = false, day = false) { // 읽어 보고, 약속을 어긴 점괘는 보여 주지 않는다. soft: 두 번째 답이거나 앞부분을 이미 보여 줬으면 길이가 안 맞는 긴 글만 빼고 받는다. deep: 띠와 별자리를 보낸 물음이면 그 자료
     const T = A(), Z = T.size, a = t.indexOf('{'), b = t.lastIndexOf('}'); let j; try { j = JSON.parse(t.slice(a, b + 1)); } catch (e) { odd('형식'); } if (j && j.care === true) throw { code: 'care' }; if (j && j.no === true) throw { code: 'topic' };
     const o = front(j, deep, want), leak = deep ? T.leak(deep) : []; o.more = deep ? { me: tidy(j.me), year: (day ? [j.mood, j.people, j.task, j.rest] : [j.spring, j.summer, j.fall, j.winter]).map(x => T.tidy(tidy(x))) } : null;
-    let L = { next: Array.isArray(j.next) ? j.next.map(tidy) : [], sum: tidy(j.sum), when: bare(j.when), mate: bare(j.mate), todo: tidy(j.todo) }; if (!(L.next.length === want && L.next.every(x => fits(x, Z.next)) && fits(L.sum, day ? Z.sumday : Z.sum) && fits(L.when, Z.when) && fits(L.mate, Z.mate) && fits(L.todo, Z.todo))) L = null; // 점괘를 길게 해 주는 글. 길이가 하나라도 크게 어긋나면 없는 것으로 본다
+    let L = { next: rows(j.next).map(tidy), sum: tidy(j.sum), when: bare(j.when), mate: bare(j.mate), todo: tidy(j.todo) }; if (!(L.next.length === want && L.next.every(x => fits(x, Z.next)) && fits(L.sum, day ? Z.sumday : Z.sum) && fits(L.when, Z.when) && fits(L.mate, Z.mate) && fits(L.todo, Z.todo))) L = null; // 점괘를 길게 해 주는 글. 길이가 하나라도 크게 어긋나면 없는 것으로 본다
     const all = [...(L ? [...L.next, L.sum, L.when, L.mate, L.todo] : []), ...(deep ? [o.more.me, ...o.more.year] : [])].join(' ');
     if (!L && !soft) odd('긴 글의 길이'); Object.assign(o, L || { next: null, sum: '', when: '', mate: '', todo: '' }); if (L && leak.some(x => (L.next.join() + L.sum + L.mate).includes(x))) odd('긴 글에 띠나 별자리'); if (L && T.shape2.test(L.next.join(' ') + ' ' + L.sum + ' ' + L.todo)) odd('긴 글에 모양 이야기', all);
     if (deep && (!fits(o.more.me, Z.me) || o.more.year.some(x => !fits(x, Z.year)))) odd('자세한 점괘'); if (all.trim()) clean(T, all); return o;
@@ -84,5 +90,5 @@
   }
   const ALIKE = { not_declared: 'absent', capability_disabled: 'absent', capability_removed: 'absent' };
   const sorry = e => { const S = WORDS.t.sorry, c = e && e.code, [head, body, again] = S[ALIKE[c] || c] || S.other; return { head: c === 'rate_limited' && e.reason === 'usage_limit' ? S.usage : head, body, again: !!again }; };
-  return { ask, open: () => API ? null : open(), prompt, pack, facts, check, sofar, front, look, wash, hurt, sorry, topicOf, idOf, TOPIC, MODEL, server: !!API }; // server: 허락 창이 없는 공개판인지
+  return { ask, open: () => API ? null : open(), prompt, form, pack, facts, check, sofar, front, look, wash, hurt, sorry, topicOf, idOf, TOPIC, MODEL, server: !!API }; // server: 허락 창이 없는 공개판인지
 });

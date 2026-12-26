@@ -20,7 +20,7 @@
     }
     const show = (g, c) => { const im = new Image(); im.alt = S().alt(c.name, set.d.head); im.onload = () => { g.textContent = ''; g.append(im); }; im.src = c.url; };
     async function face(ids) { // 고른 글꼴은 카드를 열 때 처음 받는다
-      const s = set, need = WakCard.fonts(ids).filter(f => !s.faces[f]); for (const f of need) s.faces[f] = 1; if (!need.length || !document.fonts || !document.fonts.load) return; const all = WakCard.letters(s.d); await Promise.race([Promise.all(need.map(f => document.fonts.load(f, all).catch(() => 0))), rest(5000)]);
+      const s = set, need = WakCard.fonts(ids).filter(f => !s.faces[f]); for (const f of need) s.faces[f] = 1; if (!need.length || !document.fonts || !document.fonts.load) return; await WakWords.cards(); const all = WakCard.letters(s.d); await Promise.race([Promise.all(need.map(f => document.fonts.load(f, all).catch(() => 0))), rest(5000)]);
     }
     async function fill() { // 보고 있는 것부터 그리고, 옆의 것을 차례로 그린다
       const s = set, at = form; for (;;) {

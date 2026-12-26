@@ -40,7 +40,8 @@
   /* ---------- 덮는 화면: 생년월일, 직접 적기, 도움받을 곳 ---------- */
   const OVER = ['book', 'birth', 'free', 'care', 'card', 'rule', 'tongue', 'about'], covered = () => OVER.some(k => !$(k).hidden); let sex = '', after = null;
   function cover(id) { for (const k of OVER) $(k).hidden = k !== id; $(id).scrollTop = 0; held.clear(); guide.hush(); } // 판을 열면 한 줄 귀띔은 치운다
-  function uncover() { for (const k of OVER) $(k).hidden = true; $('day').value = $('wish').value = ''; $('seen').textContent = $('why').textContent = ''; sex = ''; after = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // 넣던 날짜와 글은 닫을 때마다 지운다
+  function unzoom() { const m = document.querySelector('meta[name=viewport]'), v = window.visualViewport; if (!m || !v || v.scale < 1.02) return; const was = m.content; m.content = was + ', maximum-scale=1'; setTimeout(() => { m.content = was; }, 300); } // 글을 키워 보다가 닫으면 볼이 화면에 다시 맞게
+  function uncover() { for (const k of OVER) $(k).hidden = true; unzoom(); $('day').value = $('wish').value = ''; $('seen').textContent = $('why').textContent = ''; sex = ''; after = null; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } // 넣던 날짜와 글은 닫을 때마다 지운다
   function pickSex(v) { sex = v; for (const b of $('sex').children) b.setAttribute('aria-pressed', b.dataset.v === v); }
   function askBirth() { cover('birth'); $('day').value = ''; pickSex(''); $('seen').className = 'live'; $('seen').textContent = born ? M().now(...who(born)) : ''; $('forget').hidden = !born; $('day').focus({ preventScroll: true }); }
   const seenDay = () => { const p = WakBirth.parse($('day').value), el = $('seen'), n = $('day').value.replace(/\D/g, '').length; el.className = 'live'; if (p.why === undefined) { const { out, before } = WakBirth.read(p, ''); el.textContent = M().seen(p.y, p.m, p.d, ...who(out), before); } else el.textContent = n >= 8 ? p.why : ''; return p; };
@@ -52,7 +53,7 @@
   function helpers(t) { // 도움받을 수 있는 곳. 전화번호는 나라마다 공식 누리집에서 확인한 것만 언어 파일에 적는다
     const C = t.care, el = $('care').firstElementChild, mk = (k, x, c) => { const e = document.createElement(k); if (x) e.textContent = x; if (c) e.className = c; return e; }; el.textContent = ''; el.lang = t.html; const u = mk('ul'), ok = mk('button', C.back, 'yes'); el.append(mk('h2', C.title), mk('p', C.say), u, mk('p', C.now), ok); for (const [n, name, note] of C.list) { const li = mk('li', '', n.length > 5 ? 'long' : ''), a = mk('a', n), p = mk('p'); a.href = 'tel:' + n.replace(/[^\d+]/g, ''); p.append(mk('b', name), note); li.append(a, p); u.append(li); } ok.id = 'careok'; ok.onclick = () => { uncover(); if (phase === 'ready' || phase === 'result') music.play('lobby'); };
   }
-  function about() { const A = WakWords.t.about, el = $('about').firstElementChild, mk = (k, x, c) => { const e = document.createElement(k); e.textContent = x; if (c) e.className = c; return e; }, ok = mk('button', A.back, 'yes'); el.textContent = ''; el.append(mk('h2', A.title)); for (const [h, p, live] of A.say) if (!live || WakFortune.server) el.append(mk('h3', h), mk('p', p)); ok.type = 'button'; ok.onclick = () => { snd.play('sys', 'tap'); cover('book'); }; el.append(ok); cover('about'); } // 누가 쓰고, 무엇을 보내고, 무엇이 남는지
+  function about() { const A = WakWords.t.about, el = $('about').firstElementChild, more = document.createElement('a'), mk = (k, x, c) => { const e = document.createElement(k); e.textContent = x; if (c) e.className = c; return e; }, ok = mk('button', A.back, 'yes'); el.textContent = ''; el.append(mk('h2', A.title)); for (const [h, p, live] of A.say) if (!live || WakFortune.server) el.append(mk('h3', h), mk('p', p)); ok.type = 'button'; ok.onclick = () => { snd.play('sys', 'tap'); cover('book'); }; el.append(ok); if (WakFortune.server) { more.textContent = A.guide; more.href = WakWords.path(WakWords.lang) + 'guide/'; more.className = 'more'; el.append(more); } cover('about'); } // 누가 쓰고, 무엇을 보내고, 무엇이 남는지
   function care(id) { helpers(WakWords.t); if (id && WakWords.t.html.slice(0, 2) !== id) WakWords.load(id === 'zh' ? 'zh-Hans' : id).then(helpers, () => {}); uncover(); topic = WakFortune.topicOf(box.get('topic')); topics(); hint(); music.stop(.4); cover('care'); } // 점괘도 농담도 하지 않고, 이야기를 들어 줄 곳만 보여 준다. 적은 글이 다른 언어면 그 언어의 안내를 보여 준다
   $('wishok').onclick = () => freeDone($('wish').value); for (const b of document.querySelectorAll('.shut')) b.onclick = uncover;
   for (const [k, f] of [['day', birthDone], ['wish', () => freeDone($('wish').value)]]) $(k).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); f(); } });
@@ -234,7 +235,7 @@
   /* ---------- 소리 단추 ---------- */
   const old = box.get('sound'), sfx = on => { snd.on = on; $('snd').setAttribute('aria-pressed', on); keep('sound', on ? '1' : '0'); }, song = on => { music.mute(on); $('bgm').setAttribute('aria-pressed', on); keep('music', on ? '1' : '0'); }; sfx(old !== '0'); song(box.get('music') !== '0');
   $('snd').onclick = () => { snd.wake(); sfx(!snd.on); snd.play('sys', 'tap'); }; $('bgm').onclick = () => { snd.wake(); song(!music.on); };
-  snd.onReady = (ac, end) => music.attach(ac, end); snd.onHit = p => music.duck(p); snd.onRun = () => { const w = music.want; if (w && w.late) music.play(w.n, w.late); }; music.fetch();
+  snd.onReady = (ac, end) => music.attach(ac, end); snd.onHit = p => music.duck(p); snd.onRun = () => { const w = music.want; if (w && w.late) music.play(w.n, w.late); }; { const early = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => music.fetch('lobby', TRACK[ball.group])); if (document.readyState === 'complete') early(); else window.addEventListener('load', early); } // 첫 화면이 다 뜬 다음에
   document.addEventListener('visibilitychange', () => { if (!snd.ac) return; if (document.hidden) snd.ac.suspend(); else snd.ac.resume().then(() => { const w = music.want; if (w && w.late) music.play(w.n, w.late); }).catch(() => {}); });
 
   /* ---------- 매 장면 ---------- */
@@ -269,5 +270,5 @@
     boot(); if (guide.wait()) guide.start(); else { fresh(ball); if (box.get('mode') === 'day') toDay(); } new ResizeObserver(size).observe(cv); WakFortune.open();
     cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { boot(); view.load(game); paint(ball.scenes[turn % ball.scenes.length]); });
     requestAnimationFrame(t => { prev = t; requestAnimationFrame(frame); }); setTimeout(() => snd.warm('sys'), 700);
-  } catch (e) { $('fail').hidden = false; $('fail').textContent = M().fail(e.message); }
+  } catch (e) { const n = document.querySelector('noscript'), f = $('fail'); f.hidden = false; f.textContent = M().fail(e.message); if (n && n.textContent) { const d = document.createElement('main'); d.innerHTML = n.textContent; d.firstElementChild.prepend(f); $('c').closest('main').replaceWith(d); } } // 3D가 안 되는 브라우저와 검색 로봇에게는 게임 소개와 소개 쪽 길을 보여 준다
 }

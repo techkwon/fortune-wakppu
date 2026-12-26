@@ -7,10 +7,10 @@
   const LEVEL = { lobby: .42, read: .5, play: .56 };
   class Music {
     constructor() { this.on = true; this.buf = {}; this.raw = {}; this.want = null; this.now = null; }
-    fetch() { for (const n of ALL) this.raw[n] = fetch('bgm/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); for (const n of ALL) this.raw[n].catch(() => {}); } // 첫 손가락이 닿기 전에 미리 받아 둔다
+    fetch(...L) { for (const n of L) if (!this.raw[n]) { this.raw[n] = fetch('bgm/' + n + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); this.raw[n].catch(() => {}); } } // 첫 손가락이 닿기 전에 곧 쓸 곡만 미리 받아 둔다. 나머지는 소리를 켤 때 받는다
     attach(ac, end) { // 음악 → 깨지는 소리 자리 비우기(3kHz 둘레를 깎음) → 비켜 주기 → 크기
       this.ac = ac; const eq = ac.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 3200; eq.Q.value = .7; eq.gain.value = -5; this.bus = eq; this.side = ac.createGain(); this.side.gain.value = 1; this.vol = ac.createGain(); this.vol.gain.value = this.on ? 1 : 0; this.hot = ac.createBiquadFilter(); this.hot.type = 'highshelf'; this.hot.frequency.value = 2600; this.hot.gain.value = 0; this.low = ac.createBiquadFilter(); this.low.type = 'lowshelf'; this.low.frequency.value = 130; this.low.gain.value = 0; eq.connect(this.low); this.low.connect(this.hot); this.hot.connect(this.side); this.side.connect(this.vol); this.vol.connect(ac.destination);
-      ALL.forEach(n => this.load(n));
+      const soon = ALL.filter(n => this.raw[n]); this.fetch(...ALL); [...soon, ...ALL.filter(n => !soon.includes(n))].forEach(n => this.load(n));
     }
     load(n) { if (this.buf[n]) return; this.buf[n] = 'wait'; (this.raw[n] || Promise.reject()).then(b => new Promise((ok, no) => { const p = this.ac.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then(b => { this.buf[n] = b; if (this.want && this.want.n === n && !this.now) this.play(n, this.want.late); }).catch(() => { this.buf[n] = null; }); }
     play(n, late) { // late: 지난 시간을 돌려주는 함수(10초 판은 중간에 들어와도 남은 시간에 맞춘다)

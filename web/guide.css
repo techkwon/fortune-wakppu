@@ -1,0 +1,37 @@
+/* 게임 소개 쪽(/ko/guide/)과 없는 주소 화면. 게임 화면은 style.css */
+:root{color-scheme:light;--red:#d9281f;--deep:#8f120d;--gold:#ffcf33;--cream:#fff6e6;--ink:#5e0b1d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--cream);color:var(--ink);font:500 17px/1.7 var(--sans);word-break:var(--wb);overflow-wrap:break-word;line-break:strict}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--deep);outline-offset:3px;border-radius:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--red);color:#fff}
+.brand{font:400 24px/1.2 var(--round);text-decoration:none}
+.go{display:inline-block;padding:11px 20px;border-radius:99px;background:var(--gold);color:var(--ink);font:400 17px/1.2 var(--round);text-decoration:none;text-align:center;box-shadow:0 4px 0 #c98f00}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c98f00}
+.big{padding:17px 34px;font-size:22px}
+section{max-width:760px;margin:0 auto;padding:34px 20px 10px}
+.top{max-width:none;padding:34px 20px 0;background:var(--red);color:#fff;text-align:center;overflow:hidden}
+.top p{max-width:620px;margin:14px auto 22px}
+.top img{display:block;width:min(100%,420px);height:auto;margin:6px auto 0;-webkit-mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
+h1{font:400 clamp(30px,8.4vw,54px)/1.18 var(--round);color:var(--gold);text-wrap:balance}
+h2{margin-bottom:10px;font:400 clamp(24px,6.2vw,32px)/1.25 var(--round);color:var(--deep);text-wrap:balance}
+ol,ul{padding:0;list-style:none}
+.how{counter-reset:n;display:grid;gap:12px;margin-top:14px}
+.how li{counter-increment:n;position:relative;padding:15px 18px 15px 66px;border-radius:22px;background:#fff}
+.how li::before{content:counter(n);position:absolute;left:14px;top:13px;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;font:400 21px/38px var(--round);text-align:center}
+.luck{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.luck li{padding:8px 17px;border-radius:99px;background:#ffe0a3;font-weight:700}
+table{width:100%;margin-top:14px;border-collapse:separate;border-spacing:0;border-radius:22px;overflow:hidden;background:#fff}
+th,td{padding:12px 16px;text-align:start;border-bottom:2px solid var(--cream)}
+thead th{background:var(--deep);color:#fff}
+tbody th{width:38%;font-weight:700}
+.balls{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:16px;text-align:center;font-size:15px;line-height:1.4}
+.balls img{display:block;width:100%;height:auto;margin-bottom:4px}
+dl{margin:14px 0 28px}
+dt{margin-top:18px;font-weight:700;color:var(--deep);font-size:18px}
+section:last-of-type{padding-bottom:44px}
+footer{padding:26px 20px 40px;background:#ffe9c4;text-align:center}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin-bottom:8px}
+nav a,nav b{padding:9px 12px}
+.lost{display:grid;place-items:center;align-content:center;gap:12px;min-height:100vh;padding:20px;text-align:center}
+.lost img{width:170px;height:auto;rotate:-14deg}
