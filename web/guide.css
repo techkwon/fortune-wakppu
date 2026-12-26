@@ -34,4 +34,5 @@ footer{padding:26px 20px 40px;background:#ffe9c4;text-align:center}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin-bottom:8px}
 nav a,nav b{padding:9px 12px}
 .lost{display:grid;place-items:center;align-content:center;gap:12px;min-height:100vh;padding:20px;text-align:center}
+.lost h1{color:var(--deep)}
 .lost img{width:170px;height:auto;rotate:-14deg}

@@ -240,7 +240,7 @@
 
   /* ---------- 매 장면 ---------- */
   let vib = box.get('vib') !== '0'; if (navigator.vibrate) { const b = $('vib'), show = () => b.setAttribute('aria-pressed', vib); b.hidden = false; show(); b.onclick = () => { vib = !vib; keep('vib', vib ? '1' : '0'); show(); hum(30); }; }
-  const hum = ms => { const n = performance.now(); if (!vib || n - buzz < 45) return; buzz = n; try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+  const hum = ms => { const n = performance.now(); if (!vib || n - buzz < 45 || navigator.userActivation && !navigator.userActivation.hasBeenActive) return; buzz = n; /* 한 번도 안 만진 화면은 떨 수 없다 */ try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
   function events() {
     for (const e of game.events) {
       if (e.type === 'plop' || e.type === 'plump') { const big = e.type === 'plump'; snd.play(ball.id, 'squish', big ? .9 : .5, e.x); hum(big ? 26 : 9); if (big) { fx.up([0, .1, .3], [ball.look.glow, '#ffffff', ball.look.jelly], 14); fx.ring([0, 0, .2], 1.15, '#ffffff', .4); } else fx.pop(e.p, e.n, [ball.look.glow, '#ffffff', '#ff9db5']); continue; } // 속살이 차오르는 소리와 작은 하트
