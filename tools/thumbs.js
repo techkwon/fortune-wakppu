@@ -1,0 +1,8 @@
+// 볼 그림(투명 바탕) 만들기: 게임과 같은 그림 코드로 그린다. node thumbs.js <폴더>  → png, 뒤에 webp로 바꾼다
+const path=require('path'),fs=require('fs'),SRC=path.join(__dirname,'../web/'),Core=require(SRC+'core.js'),{View}=require(SRC+'view.js'),{PNG}=require('pngjs'),S=1024,gl=require('gl')(S,S,{preserveDrawingBuffer:true,alpha:true}),v=new View(gl,Core),out=process.argv[2];
+v.P.floor=null;const da=gl.drawArrays.bind(gl);
+const only=process.argv[3]&&process.argv[3].split(",");for(const b of Core.BALLS){if(only&&!only.includes(b.id))continue;const g=new Core.Game(b,2027);g.yaw={clock:-.25,gift:-.5,cat:-.2,sheep:-.22,puffer:-.3}[b.id]??-.3;g.pitch=.06;g.pose();let lo=9,hi=-9,w=0;for(const p of g.shell.verts)lo=Math.min(lo,p.p[1]),hi=Math.max(hi,p.p[1]),w=Math.max(w,Math.hypot(p.p[0],p.p[2]*.6));for(const o of b.charm?b.charm():[])lo=Math.min(lo,o.p[1]),hi=Math.max(hi,o.p[1]),w=Math.max(w,Math.abs(o.p[0])*.98);
+ const mid=(lo+hi)/2,half=Math.max(w,(hi-lo)/2)*1.1;const bb={...b,mid,fit:half};g.ball=bb;v.cam={w:S,h:S,cx:0,cy:0,size:1,lift:.16,shake:[0,0]};v.load(g);const sc={...b.scenes[0],sun:-.6};v.scene(sc);v.sc.bg=[.75,.75,.78];
+ v.P.floor={p:null,u:{}};const P=v.P;const keep=gl.useProgram.bind(gl);let skip=false;gl.useProgram=p=>{skip=p===null;if(!skip)keep(p)};gl.drawArrays=(m,a,n)=>{if(!skip)da(m,a,n)};const c=v.camera.bind(v);v.camera=()=>{v.cam.size=1;const o=v.cam;c();};
+ v.cam.size=1/.52;v.draw([0,0]);gl.useProgram=keep;gl.drawArrays=da;v.camera=c;
+ const B=new Uint8Array(S*S*4);gl.readPixels(0,0,S,S,gl.RGBA,gl.UNSIGNED_BYTE,B);const p=new PNG({width:S,height:S});for(let y=0;y<S;y++)for(let x=0;x<S;x++){const s=((S-1-y)*S+x)*4,k=(y*S+x)*4;for(let i=0;i<4;i++)p.data[k+i]=B[s+i];}fs.writeFileSync(path.join(out,b.id+'.png'),PNG.sync.write(p));}

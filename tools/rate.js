@@ -1,0 +1,3 @@
+// shape.js가 모은 판들로 모양마다 몇 %인지 센다: node rate.js 파일...
+const fs=require('fs'),R=require('../web/reading.js'),n={};let t=0;for(const f of process.argv.slice(2))for(const l of fs.readFileSync(f,'utf8').trim().split('\n')){const r=JSON.parse(l);if(r.crack.longest)r.crack.longest.path=[];const s=R.shape(r);n[s.id]=(n[s.id]||0)+1;t++;(n['지금 '+s.id]=s.rate);}
+console.log(t,'판');for(const k of Object.keys(n).filter(k=>!k.startsWith('지금')))console.log(k.padEnd(8),(n[k]/t*100).toFixed(1),'지금 적힌 값',n['지금 '+k]);

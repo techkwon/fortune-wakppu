@@ -1,0 +1,50 @@
+/* 포춘 왁뿌의 서버(Cloudflare Workers).
+   화면 파일은 Cloudflare가 바로 주고, 이 코드는 두 가지만 맡는다. 첫 화면의 링크 미리보기에 실제 주소를 채우는 것과 /api/fortune: 화면에서 온 숫자를 살피고 → 오늘 몫이 남았는지 세고 → 물음을 지어 Claude에게 묻고 → 오는 글을 그대로 흘려보낸다.
+   API 키는 Cloudflare의 비밀 칸(ANTHROPIC_API_KEY)에만 있다. 적은 글, 띠와 별자리, 점괘는 어디에도 적어 두지 않는다. */
+import Anthropic from '@anthropic-ai/sdk';
+import { DurableObject } from 'cloudflare:workers';
+import { question, ask } from './question.js';
+import { HEAD } from './head.mjs';
+import { allowed } from './regions.js';
+
+const say = (code, status = 200) => Response.json({ code }, { status, headers: { 'cache-control': 'no-store' } });
+
+/* ---------- 오늘 몫 세기 ---------- */
+export class Meter extends DurableObject { // 온 세상에 하나. 날마다(한국 자정) 새로 센다. IP는 그날만 쓰는 소금을 섞어 알아볼 수 없게 바꾼 값만 하루 두고, 다음 날 소금과 함께 지운다
+  constructor(ctx, env) { super(ctx, env); this.db = ctx.storage.sql; this.db.exec('CREATE TABLE IF NOT EXISTS n (day TEXT, who TEXT, c INTEGER, PRIMARY KEY (day, who)) WITHOUT ROWID'); this.db.exec('CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, s TEXT)'); this.lately = new Map(); }
+  static day = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+  get(day, who) { const x = [...this.db.exec('SELECT c FROM n WHERE day = ? AND who = ?', day, who)]; return x.length ? x[0].c : 0; }
+  add(day, who, k) { this.db.exec('INSERT INTO n VALUES (?, ?, ?) ON CONFLICT (day, who) DO UPDATE SET c = max(0, c + ?)', day, who, Math.max(0, k), k); }
+  salt(day) { const x = [...this.db.exec('SELECT s FROM salt WHERE day = ?', day)]; if (x.length) return x[0].s; const s = [...crypto.getRandomValues(new Uint8Array(16))].map(v => v.toString(16).padStart(2, '0')).join(''); this.db.exec('INSERT INTO salt VALUES (?, ?)', day, s); this.sweep(day); return s; }
+  sweep(day) { this.db.exec('DELETE FROM n WHERE day < ? AND who <> ?', day, 'all'); this.db.exec('DELETE FROM salt WHERE day < ?', day); this.ctx.storage.setAlarm(Date.parse(day + 'T00:00:00+09:00') + 86400e3 + 1000); }
+  alarm() { const day = Meter.day(); this.db.exec('DELETE FROM n WHERE day < ? AND who <> ?', day, 'all'); this.db.exec('DELETE FROM salt WHERE day < ?', day); this.lately.clear(); } // 아무도 안 와도 자정이 지나면 지운다. 날마다의 모두 합친 수만 남는다
+  async take(ip, me, max) { // → { day, who } 세었음 | { code }
+    const day = Meter.day(), hash = async v => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(this.salt(day) + v)))].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''), who = ['i' + await hash('ip' + ip), ...(me ? ['m' + await hash('me' + me)] : [])];
+    if (this.get(day, 'all') >= max.all) return { code: 'day_full' }; const now = Date.now(), k = who[0], near = (this.lately.get(k) || []).filter(t => now - t < 60e3);
+    if (near.length >= max.minute) return { code: 'rate_limited' }; if (this.get(day, who[0]) >= max.ip || who[1] && this.get(day, who[1]) >= max.me) return { code: 'too_many' };
+    near.push(now); this.lately.set(k, near); if (this.lately.size > 5000) this.lately.clear(); for (const w of ['all', ...who]) this.add(day, w, 1); return { day, who };
+  }
+  back({ day, who }) { for (const w of ['all', ...who]) this.add(day, w, -1); } // Claude가 시작도 못 했으면 돌려준다
+  today() { const day = Meter.day(); return { day, all: this.get(day, 'all') }; }
+}
+
+const limits = env => { const n = (k, d) => { const v = parseInt(env[k], 10); return v >= 0 ? v : d; }; return { all: n('DAY_MAX', 500), me: n('PERSON_MAX', 30), ip: n('PLACE_MAX', 300), minute: n('MINUTE_MAX', 40) }; };
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname === '/') { const page = await env.ASSETS.fetch(req); if (!page.ok) return page; const h = new Headers(page.headers); for (const k in HEAD) h.set(k, HEAD[k]); h.delete('etag'); h.delete('content-length'); h.set('cache-control', 'public, max-age=0, must-revalidate'); return new Response((await page.text()).replaceAll('__SITE__', url.origin), { headers: h }); }
+    if (url.pathname !== '/api/fortune') return say('other', 404); if (req.method !== 'POST') return say('other', 405);
+    const from = req.headers.get('origin'); if (!from || new URL(from).host !== url.host) return say('other', 403); // 다른 사이트가 우리 점괘를 가져다 쓰지 못하게
+    const key = (env.ANTHROPIC_API_KEY || '').trim(); /* 붙여 넣을 때 딸려 온 빈칸은 뗀다 */ if (env.OPEN === '0' || !key) return say('closed', 503); if (!allowed(req.cf && req.cf.country)) return say('region', 451);
+    let q; try { const t = await req.text(); if (t.length > 6000) throw 'bad'; q = question(JSON.parse(t)); q.me = JSON.parse(t).me; } catch (e) { return say('other', 400); } if (q.code) return say(q.code, 422);
+    const meter = env.METER.get(env.METER.idFromName('one'), { locationHint: 'apac' }); let ok; try { ok = await meter.take(req.headers.get('cf-connecting-ip') || 'local', /^[0-9a-f]{24}$/.test(q.me || '') ? q.me : '', limits(env)); } catch (e) { return say('rate_limited', 503); } if (ok.code) return say(ok.code, 429); // 셀 수 없으면 부르지도 않는다
+    try {
+      const claude = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 60e3, ...(env.TEST_API ? { baseURL: env.TEST_API } : {}) });
+      const res = await ask(claude, q.prompt, req.signal);
+      return new Response(res.body, { headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' } }); // 풀어 보지 않고 그대로 흘려보낸다. 거절과 끊김은 화면이 알아본다
+    } catch (e) {
+      try { await meter.back(ok); } catch (x) {} const s = e instanceof Anthropic.APIError ? e.status : 0; console.error('claude', s || e && e.name); // 물음이나 글은 남기지 않는다
+      return s === 429 || s === 529 ? say('rate_limited', 503) : s === 400 || s === 401 || s === 403 ? say('closed', 503) : say('other', 502); // 400: 콘솔에서 정한 달 한도를 다 쓴 때도 여기로 온다
+    }
+  }
+};

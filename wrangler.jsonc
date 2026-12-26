@@ -1,0 +1,23 @@
+{
+  // 포춘 왁뿌를 Cloudflare Workers에 올리는 설정. API 키는 여기에 적지 않는다
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fortune-wakppu",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  // 첫 화면은 링크 미리보기에 주소를 채우려고, /api는 점괘를 부르려고 서버를 거친다. 나머지 파일은 Cloudflare가 바로 준다
+  "assets": { "directory": "./dist/public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
+  // Claude가 안 되는 지역의 기계에서 부르지 않게 도쿄 가까이에서 돌린다
+  "placement": { "region": "aws:ap-northeast-1" },
+  // 하루 횟수를 세는 곳. 올릴 때 저절로 만들어진다
+  "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }],
+  "vars": {
+    "DAY_MAX": "500",     // 하루에 볼 수 있는 점괘 수(모두 합쳐서). 넘으면 '오늘 점괘가 다 나갔어요'
+    "PERSON_MAX": "30",   // 한 기기의 하루 횟수
+    "PLACE_MAX": "300",   // 한 인터넷(학교, 회사)의 하루 횟수
+    "MINUTE_MAX": "40",   // 한 인터넷의 1분 횟수
+    "OPEN": "1"           // "0"이면 점괘만 쉰다(부수기와 도감은 그대로)
+  },
+  // 손님 기록을 남기지 않는다
+  "observability": { "enabled": false }
+}
