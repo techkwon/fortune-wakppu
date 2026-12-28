@@ -1,5 +1,7 @@
 # 포춘 왁뿌
 
+**[데모 바로가기](https://fortune-wakppu.quizpang-techkwon.workers.dev/)**
+
 ![10초 부수고 보는 2027 운세, 포춘 왁뿌](art/share/ko.jpg)
 
 왁스를 입힌 말랑이 볼을 10초 동안 부수면, 부서진 모양으로 2027년 운세를 봐 주는 게임이에요.
