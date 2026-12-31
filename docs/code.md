@@ -16,7 +16,8 @@
 | `web/index.html`, `style.css`, `main.js` | 화면과 흐름 |
 | `web/core.js` | 금, 조각, 말랑이 계산과 모양 읽기 |
 | `web/view.js`, `fx.js`, `deco.js` | 3D 그리기, 튀는 것들, 배경 무늬 |
-| `web/balls.js`와 볼 묶음(`fruits`, `animals`, `things`, `goods1·2`, `feast1·2`, `lucky1·2`) | 볼 77개 |
+| `web/balls.js`와 볼 묶음(`fruits`, `animals`, `things`, `goods1·2`, `feast1·2`, `lucky1·2`) | 볼 77개 가운데 76개 |
+| `web/star.js` | 2027년의 주인공 적양 |
 | `web/break.js` | 볼마다 부서지는 방식과 조각 모양 |
 | `web/fight.js` | 체력 바, 콤보, 약점, 필살기 |
 | `web/reading.js`, `proof.js`, `omen.js`, `charm.js` | 왁뿌 풀이법, 근거 짚기, 기다리는 애니메이션, 그림 부적 |
@@ -36,6 +37,15 @@
 | `build.mjs`, `pack.mjs` | 올릴 파일 만들기 |
 | `test/` | 가짜 Claude로 서버 시험하기(`npm test`) |
 | `tools/` | 볼 그림, 음악, 번체 바꾸기, 단단함과 모양 비율 재기 |
+
+## 처음 온 손님이 가는 길
+
+1. 황금 복돼지가 5초 안에 두드리고 누르는 법을 보여 줘요(`guide.js`). 건너뛸 수 있어요.
+2. 바로 적양이 떨어져요(`main.js`의 `meet()`). 보고 싶은 운세를 고르고 적양을 부숴요.
+3. 적양과의 첫 판은 조금 무르고, 덜 부쉈어도 마지막 한 방에 얼굴 쪽부터 절반 넘게 벗겨져요. 그래서 누구나 '적양 클리어!'를 보고 점괘로 가요. 점괘는 그 뒤의 모양을 읽어요.
+4. 적양을 한 번 깨면 다음부터는 다른 볼과 똑같은 판이에요. 예전부터 하던 손님도 새 판을 처음 열 때 한 번 적양을 만나요.
+
+기기에 남는 표시는 `wakppu-lead` 하나예요. `1`은 만났음, `2`는 깼음이에요. 내년에 주인공을 바꾸려면 `star.js`의 볼과 언어 파일의 `guide`(`lead`, `next`, `clear`, `badge`)를 바꿔요.
 
 ## 점괘 규칙
 

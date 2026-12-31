@@ -1,10 +1,10 @@
 /* 검색과 링크 미리보기, 게임 소개 쪽(/ko/guide/)에 쓰는 글. 화면 안의 글은 web/lang/에 있다. 별점, 후기, 적중률은 지어내지 않는다 */
-export const DAY = '2026-12-27'; // 글이나 화면을 크게 고친 날. 사이트 지도에 적는다
+export const DAY = '2027-01-01'; // 글이나 화면을 크게 고친 날. 사이트 지도에 적는다
 export const SAY = {
   ko: {
     slug: 'ko', og: 'ko_KR', brand: '포춘 왁뿌', short: '포춘 왁뿌', other: ['Fortune Wakppu', 'わくぷ', '哇噗'],
     desc: '말랑한 왁뿌볼을 10초 동안 부수면 부서진 모양으로 2027년 신년 운세와 오늘의 운세가 나와요. 총운, 금전운, 연애운, 건강운을 무료로 보고 귀여운 볼 77개를 모아 보세요.',
-    pic: '황금 껍질을 깨고 나와 웃는 복돼지와 2027 운세라는 큰 글자',
+    pic: '빨간 껍질을 깨고 나와 웃는 적양과 2027 운세라는 큰 글자',
     gtitle: '2027 신년 운세 게임 하는 법과 풀이법 | 포춘 왁뿌',
     gdesc: '볼을 부수고 신년 운세를 보는 법, 금과 조각으로 읽는 왁뿌 풀이법, 십이지 볼과 도감 77개, 자주 묻는 말을 한 쪽에 모았어요.',
     h: '2027 신년 운세, 볼을 부숴서 봐요',
@@ -20,7 +20,7 @@ export const SAY = {
   en: {
     slug: 'en', og: 'en_US', brand: 'Fortune Wakppu', short: 'Wakppu', other: ['Wakppu', '포춘 왁뿌', 'わくぷ', '哇噗'],
     desc: 'Smash a wax-coated squishy for 10 seconds and its broken shape becomes your 2027 fortune. Free daily, love, money and wellness luck, plus 77 cute balls to collect.',
-    pic: 'A lucky pig laughing after its golden shell cracked open, beside the words 2027 fortune',
+    pic: 'A rosy sheep laughing after its red shell cracked open, beside the words 2027 fortune',
     gtitle: 'How to Play and Read Your 2027 Fortune | Fortune Wakppu',
     gdesc: 'How to smash a squishy and get your 2027 fortune, what each crack means, the 12 zodiac balls, the 77-ball collection and answers to common questions.',
     h: 'Smash a squishy, read your 2027',
@@ -36,7 +36,7 @@ export const SAY = {
   ja: {
     slug: 'ja', og: 'ja_JP', brand: 'わくぷ', short: 'わくぷ', other: ['Wakppu', '포춘 왁뿌', '哇噗'],
     desc: 'ワックスでおおったぷにぷにボールを10秒間こわすと、割れた形から2027年の運勢と今日の運勢が出てきます。総合運、金運、恋愛運、健康運を無料で占って、かわいいボール77個を集めよう。',
-    pic: '金色の殻をわって笑う福ぶたと「2027 運勢」の大きな文字',
+    pic: '赤い殻をわって笑うひつじと「2027 運勢」の大きな文字',
     gtitle: '2027年の運勢ゲームの遊び方と読み方 | わくぷ',
     gdesc: 'ボールをこわして2027年の運勢を占う方法、ひびとかけらの読み方、十二支のボールと77個の図鑑、よくある質問をまとめました。',
     h: '2027年の運勢は、ボールをこわして占おう',
@@ -52,7 +52,7 @@ export const SAY = {
   'zh-Hans': {
     slug: 'zh-hans', og: 'zh_CN', brand: '哇噗', short: '哇噗', other: ['Wakppu', '포춘 왁뿌', 'わくぷ'],
     desc: '把裹着蜡的软软球砸10秒，碎掉的形状就是你的2027年新年运势。免费看总运、财运、恋爱运、健康运和今日运势，还能收集77颗可爱的球。打开浏览器就能玩。',
-    pic: '敲开金色外壳后哈哈笑的福猪，旁边写着2027运势',
+    pic: '敲开红色外壳后哈哈笑的小绵羊，旁边写着2027运势',
     gtitle: '2027年运势小游戏怎么玩、怎么读 | 哇噗',
     gdesc: '怎样砸球看2027年新年运势，裂纹和碎片怎么读，十二生肖球和77颗图鉴，还有常见问题，都在这一页。',
     h: '2027年的运势，砸开一颗球来看',
@@ -68,7 +68,7 @@ export const SAY = {
   'zh-Hant': {
     slug: 'zh-hant', og: 'zh_TW', brand: '哇噗', short: '哇噗', other: ['Wakppu', '포춘 왁뿌', 'わくぷ'],
     desc: '把裹著蠟的軟軟球敲10秒，碎掉的形狀就是你的2027年新年運勢。免費看總運、財運、戀愛運、健康運和今日運勢，還能收集77顆可愛的球。打開瀏覽器就能玩。',
-    pic: '敲開金色外殼後哈哈笑的福豬，旁邊寫著2027運勢',
+    pic: '敲開紅色外殼後哈哈笑的小綿羊，旁邊寫著2027運勢',
     gtitle: '2027年運勢小遊戲怎麼玩、怎麼讀 | 哇噗',
     gdesc: '怎樣敲球看2027年新年運勢，裂紋和碎片怎麼讀，十二生肖球和77顆圖鑑，還有常見問題，都在這一頁。',
     h: '2027年的運勢，敲開一顆球來看',

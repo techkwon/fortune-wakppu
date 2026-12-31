@@ -19,6 +19,8 @@ body[data-hot="1"] #deco{animation:pulse .4167s ease-out infinite}
 #title,#num{position:absolute;left:0;right:0;text-align:center;font-family:var(--round);font-weight:400;color:var(--ink);pointer-events:none;white-space:nowrap}
 #title{top:112px;line-height:.94}
 #title.new{animation:beat .7s cubic-bezier(.2,1.6,.4,1)}
+#title.lead::before{content:var(--lead);position:absolute;left:50%;top:3px;transform:translateX(-104%) rotate(-7deg);padding:6px 13px 7px;border-radius:16px;background:var(--sheet);color:var(--on);font:400 18px/1 var(--round);-webkit-text-stroke:0} /* 2027년의 주인공 표: 적양이 처음 나올 때 이름 위에 붙는다 */
+:lang(en) #title.lead::before,:lang(ja) #title.lead::before{top:calc(100% + 4px);transform:translateX(-50%) rotate(-3deg)} /* 이름이 길어 글자가 작은 언어는 이름 밑에 */
 #num{top:max(12vh,104px);font-size:min(56vw,33vh);line-height:1}
 #num.beat{animation:beat .5s cubic-bezier(.2,1.6,.4,1)}
 #num.word{font-size:min(38vw,22vh);padding-top:5vh}

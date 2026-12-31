@@ -2,7 +2,7 @@
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./balls.js')); else root.WakSave = make(root.WakBalls); })(this, function (BALLS) {
   'use strict';
   const GOAL = .5, GREAT = .75, FULL = .9; // 벗겨진 왁스의 몫: 성공, 대성공, 완파
-  const FIRST = BALLS.filter(b => !b.rare).map(b => b.id), ALL = BALLS.map(b => b.id);
+  const FIRST = BALLS.filter(b => !b.rare || b.lead).map(b => b.id), ALL = BALLS.map(b => b.id);
   const ODDS = { good: [0, 6, 3, 1], great: [0, 3, 4, 3] }; // 귀한 정도마다 뽑힐 무게. 대성공이면 귀한 볼이 더 잘 나온다
   const box = { get(k) { try { return localStorage.getItem('wakppu-' + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem('wakppu-' + k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem('wakppu-' + k); } catch (e) {} } };
   const clean = s => { s = s && typeof s === 'object' ? s : {}; const own = Array.isArray(s.own) ? s.own.filter(x => ALL.includes(x)) : []; return { v: 1, own: ALL.filter(x => FIRST.includes(x) || own.includes(x)), stars: Object.fromEntries(ALL.map(x => [x, Math.max(0, Math.min(3, (s.stars && s.stars[x]) | 0))])), unseen: Array.isArray(s.unseen) ? s.unseen.filter(x => own.includes(x)) : [], heads: Array.isArray(s.heads) ? s.heads.filter(x => typeof x === 'string').slice(-8) : [], runs: s.runs | 0, combo: Object.fromEntries(ALL.map(x => [x, Math.max(0, (s.combo && s.combo[x]) | 0)])) }; }; // 예전 판에 적힌 것도 그대로 읽는다. 없던 칸은 빈 값으로 채운다

@@ -228,7 +228,7 @@
       const L = B.loosen, rad = L.reach * (wax ? 1 : 1.25);
       for (const c of this.comps) {
         if (c.main) continue; let d = 9; for (const i of c.cells) d = min(d, dist(G.cells[i].p, hp)); if (d > rad) continue;
-        const need = L.need + c.area / L.area * (.3 + .7 * this.support(c)); c.push = (c.push || 0) + k * (1 - d / rad) / need / (B.tough || 1) * (wax ? 1 : 1.3);
+        const need = L.need + c.area / L.area * (.3 + .7 * this.support(c)); c.push = (c.push || 0) + k * (1 - d / rad) / need / (B.tough || 1) / (this.ease || 1) * (wax ? 1 : 1.3);
         if (c.push >= 1) c.go = this.time + d * .12 + R() * .05, c.from = hp;
       }
     }

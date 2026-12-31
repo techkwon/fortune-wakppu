@@ -40,7 +40,8 @@
       free: 'Ask your own question', freeh: 'What’s on your mind?', freel: 'What you want to know', freep: 'e.g. my new school year', sent: 'What you type is sent to Claude to write your fortune.', noname: 'Please don’t type names or schools', sent2: 'Leave out contact details too. This game doesn’t save what you type.', ideas: 'Some ideas', freeok: 'Ask this',
       card: 'Share', movie: 'Make a TikTok video', movie2: '12 sec with sound, for Reels and Shorts too', sizes: 'Where will you post it?', styles: 'Choose a card style', save: 'Save image', send: 'Send', copy: 'Copy text', full: 'Card in full view', rule: 'How to read a Wakppu', care: 'Where to get help', tongueh: 'Language'
     },
-    guide: { skip: 'Skip', again: 'Replay the piggy tour', tap: 'Tap, tap, tap!', hold: 'Now hold!', // 처음 온 손님의 5초. 한 줄에 들어가게 아주 짧게
+    guide: { lead: 'Smash Rosy Sheep to read your 2027', next: 'Now, Rosy Sheep!', clear: 'Sheep clear!', badge: 'Star of 2027', // 2027년의 주인공 적양: 첫 판에서 볼 이름 밑, 복돼지 안내 바로 뒤, 첫 판을 깼을 때, 처음 만날 때 이름 위에 붙는 표
+      skip: 'Skip', again: 'Replay the piggy tour', tap: 'Tap, tap, tap!', hold: 'Now hold!', // 처음 온 손님의 5초. 한 줄에 들어가게 아주 짧게
       read: 'Your cracks become a fortune', share: 'Tap Share for cards and videos.', today: 'Today’s fortune: once a day!' }, // 진짜 판에서 처음 만날 때 한 번만 나오는 말
     main: {
       all77: n => `Lucky ${n}. Can you collect them all?`,
@@ -52,7 +53,7 @@
       open: (luck, day) => luck ? `Unrolling ${day ? 'today’s' : 'your'} ${luck.toLowerCase()}` : 'Unrolling your answer', rest: 'Let’s take a break today', restsay: 'Someone to talk to comes before any fortune.', redraw: 'Try again', reword: 'Put it another way',
       pool: n => `One of the ${n} you don’t have yet`, last: 'This is the last one', nth: k => `Ball number ${k ? 'two' : 'one'}...`, which: 'Which ball will it be?', stars: n => `${n} star${s(n)}`, wipe: 'Start over from zero', sure: 'This erases your book and stars. Tap again to erase', luck: [['Lucky number', 'Lucky color', 'Lucky direction'], ['Today’s number', 'Today’s color', 'Today’s direction']], nogl: '3D could not start', fail: m => `This device couldn’t show the 3D ball. Please try another browser. (${m})`
     },
-    groups: { '처음 볼': 'Starters', 과일: 'Fruits', 동물: 'Animals', 사물: 'Things', 행운: 'Lucky Charms', 잔치: 'Festive Bites', 자연: 'Lucky Nature', '숨은 볼': 'Hidden' }, rare: ['Starter', 'Common', 'Rare', 'Legendary'],
+    groups: { 주인공: 'Star of 2027', '처음 볼': 'Starters', 과일: 'Fruits', 동물: 'Animals', 사물: 'Things', 행운: 'Lucky Charms', 잔치: 'Festive Bites', 자연: 'Lucky Nature', '숨은 볼': 'Hidden' }, rare: ['Starter', 'Common', 'Rare', 'Legendary'],
     fight: { cheer: ['Nice!', 'Woohoo!', 'On fire!', 'Unstoppable!', 'Wax boss!', 'Legendary!', 'Endless!'], ready: 'Tap to unleash', name: 'Special', aim: 'Hit the glowing weak spots', weak: 'CRITICAL', combo: 'COMBO' },
     balls: {
       heart: ['Heart', 'Cracks long and clean, like glass', ['Crack!', 'Snap!'], 'Two of Hearts', 'Swoon!'], pouch: ['Lucky Bag', 'Thick shell, big crunch', ['Crunch!', 'Clatter!'], 'Fortune Buster', 'Cha-ching!'], garlic: ['Garlic', 'Peels off clove by clove', ['Crackle!', 'Peel!'], 'Clove Encounter', 'Garlicious!'],
@@ -125,7 +126,7 @@
     card: {
       format: { feed: 'Feed', story: 'Story', chat: 'Chat' }, style: { digits: 'Numbers', poster: 'Poster', four: 'Photobooth', extra: 'Extra!', close: 'Close-up', charm: 'Charm', receipt: 'Receipt', guide: 'Field guide', orbit: 'Orbit' },
       what: 'Smash for 10 sec, see your 2027', today: 'Smash for 10 sec, see your day', fun: 'A fortune just for fun', fun2: 'Just for fun', item: '2027 lucky item:', itemday: 'Lucky item today:', lucky: x => `Lucky item: ${x}`, brag: d => d.shape ? `${d.shape.name}, ${d.peel}%` : `${d.stamp} ${d.peel}%`,
-      seal: { legend: ['LEGEND', 'TIER'], odd: 'super rare', full: 'SMASHED', dear: ['RARE', 'BALL'] }, cap: ['0 sec', 'Done!'],
+      seal: { lead: ['STAR', 'OF 2027'], legend: ['LEGEND', 'TIER'], odd: 'super rare', full: 'SMASHED', dear: ['RARE', 'BALL'] }, cap: ['0 sec', 'Done!'],
       extra: { cry: 'EXTRA', row: 'EXTRA!   EXTRA!   EXTRA!   EXTRA!   EXTRA!   EXTRA!   EXTRA!', paper: 'Wakppu Daily', special: '2027 New Year Edition', specialday: d => d + ' Edition', flash: l => l + ' News', photo: d => d.shape ? `▲ ${d.ball}, ${d.peel}% peeled. Shape: “${d.shape.name}.” ${d.pieces} pieces.` : `▲ ${d.ball}, ${d.peel}% peeled. ${d.pieces} pieces in all.`, item: 'LUCKY ITEM OF 2027', itemday: 'LUCKY ITEM TODAY' },
       close: b => `${b}, up close`, charm: { top: [...'LUCKY!'], topday: [...'TODAY!'], side: l => l.split(' ')[0].replace(/^(New|Daily|Overall)$/, 'Lucky').toUpperCase(), luck: { all: 'SMILES', money: 'BONUS', health: 'ENERGY', love: 'SPARKS', free: 'SMILES' } },
       receipt: { house: 'WAKPPU FORTUNES', bill: (y, l) => `${y} ${l} Receipt`, peel: 'Wax peeled', pieces: 'Pieces', n: n => String(n), shape: 'Shape', crack: 'Crack', item: 'Lucky item', sum: 'TOTAL', end: ['Come back and smash some more', 'No refunds, only laughs'] },

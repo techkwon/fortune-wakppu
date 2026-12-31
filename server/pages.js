@@ -82,7 +82,7 @@ export function about(l, o) {
   const S = SAY[l], T = pack(l), P = T.topics, say = x => `<p>${esc(x)}</p>`, own = x => WakWords.LANGS.find(y => y.id === x).own;
   return shell(l, head(l, { ...o, kind: 'guide' }), `<header><a class="brand" href="${home(l)}">${esc(S.brand)}</a><a class="go" href="${home(l)}">${esc(S.play)}</a></header>
 <main>
-<section class="top"><h1>${esc(S.h)}</h1>${say(S.intro)}<a class="go big" href="${home(l)}">${esc(S.play)}</a><img src="/hero.webp" width="640" height="640" alt="${esc(name(l, 'goldpig'))}" fetchpriority="high"></section>
+<section class="top"><h1>${esc(S.h)}</h1>${say(S.intro)}<a class="go big" href="${home(l)}">${esc(S.play)}</a><img src="/hero.webp" width="640" height="640" alt="${esc(name(l, 'sheep'))}" fetchpriority="high"></section>
 <section><h2>${esc(S.how[0])}</h2><ol class="how">${S.how[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
 <section><h2>${esc(S.luck[0])}</h2>${say(S.luck[1])}<ul class="luck">${['all', 'money', 'love', 'health'].map(k => `<li>${esc(P[k].luck)}</li>`).join('')}<li>${esc(P.free.name)}</li><li>${esc(S.luck[2])}</li></ul></section>
 <section><h2>${esc(S.rule[0])}</h2>${say(S.rule[1])}<table><thead><tr><th scope="col">${esc(S.rule[2])}</th><th scope="col">${esc(S.rule[3])}</th></tr></thead><tbody>${T.way.map(([d, m]) => `<tr><th scope="row">${esc(d)}</th><td>${esc(m)}</td></tr>`).join('')}</tbody></table></section>
