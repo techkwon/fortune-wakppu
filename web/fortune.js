@@ -5,7 +5,7 @@
    ask(모양, 볼, {topic 고른 운세, born 띠와 별자리(없어도 됨), recent 최근 제목들, day 오늘의 운세일 때만 날짜와 때, onPart 앞부분이 먼저 오면 부를 함수, signal})
      → { head 큰 한 줄, lines 풀이 셋에 하나씩 붙는 세 문장, body 그 셋을 이은 글(카드용), item 행운템, more 띠·별자리 한마디와 네 계절(오늘의 운세면 기분, 사람, 할 일, 쉼. born이 있을 때만), model }
    보내는 것: 부서진 모양과 그 풀이(reading.js), 볼 이름, 고른 운세(직접 적은 글 포함), 띠와 별자리, 최근 점괘 제목, 오늘의 운세면 오늘 날짜와 아침·낮·저녁·밤. 생년월일, 성별, 행운 숫자·색·방향은 보내지 않는다.
-   물음의 글, 말투와 장소 목록, 답 검사에 쓰는 낱말과 길이는 언어 파일(lang/)의 ask에 있다. 이 파일에는 어느 언어에서나 같은 규칙만 둔다.
+   물음의 글, 말투와 이야깃거리 목록, 답 검사에 쓰는 낱말과 길이는 언어 파일(lang/)의 ask에 있다. 이 파일에는 어느 언어에서나 같은 규칙만 둔다.
    못 받으면 { code } 로 거절한다. 미리 써 둔 점괘로 때우지 않는다. */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./reading.js'), require('./words.js')); else root.WakFortune = make(root.WakReading, root.WakWords); })(this, function createFortune(READING, WORDS, session) {
   'use strict';
@@ -34,11 +34,11 @@
     const h = hurt(probe); if (h) return { care: h }; if (PRIVATE.test(probe)) return { why: WORDS.t.look.private }; if (!/\p{L}/u.test(x) || x.length < 2 && !/\p{Script=Han}/u.test(x)) return { why: WORDS.t.look.short }; return { text: x };
   }
 
-  const apart = (list, old) => { const t = old.join(' '), x = list.filter(p => !A().apart(p, t)); return x.length > 4 ? x : list; }; // 최근 제목에 나온 장소와 소재는 고르지 않는다
+  const apart = (list, old) => { const t = old.join(' '), x = list.filter(p => !A().apart(p, t)); return x.length > 4 ? x : list; }; // 최근 제목에 나온 이야깃거리는 고르지 않는다
   function prompt(r, ball, { topic, born = null, recent = [], tone = 0, day = null }) { // day(오늘의 운세): { m, d, week 요일 이름, off 주말인지, part 0 아침 1 낮 2 저녁 3 밤, last 어제 제목 }
     const T = A(), pick = k => { let s = (r.seed + k * 7919) | 0; s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d); s = Math.imul(s ^ s >>> 12, 0x297a2d39); return (s ^ s >>> 15) >>> 0; }, old = day ? [...new Set([...(day.last ? [day.last] : []), ...recent])] : recent, free = topic.id === 'free', n = facts(r).length;
-    const spot = apart(!day ? T.place : day.part === 3 ? T.night : (day.part === 2 ? T.eve : T.place).filter(p => !(day.off && T.shut.includes(p))), old), thing = apart(free || topic.id === 'health' ? T.thing.filter(x => !T.measure.includes(x)) : T.thing, old), easy = T.easy[pick(3) % T.easy.length]; // 장면이 한쪽으로 쏠리지 않게 장소와 소재를 판마다 하나씩 뽑는다. 몸을 재는 이야기로 새지 않게 줄자와 거울은 뺀다
-    const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], at: k => spot[(pick(1) + k * 7) % spot.length], thing: thing[pick(2) % thing.length], easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map((_, i) => `"${i + 1}":"..."`).join(','), eg: (day ? T.whend : T.whens)[pick(4) % (day ? T.whend : T.whens).length], egm: T.mates[pick(5) % T.mates.length], nook: T.nook[pick(6) % T.nook.length] };
+    const pool = free ? [] : apart(T.hook[topic.id], old), a = pick(1) % (pool.length || 1), b = (a + 1 + pick(2) % (pool.length - 1 || 1)) % (pool.length || 1), easy = T.easy[pick(3) % T.easy.length]; // 운세에 맞는 작은 버릇 둘을 판마다 다르게 뽑는다. 장소나 물건을 아무거나 뽑으면 이야기가 운세에서 벗어난다
+    const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], hooks: free ? [] : [pool[a], pool[b]], easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map((_, i) => `"${i + 1}":"..."`).join(','), eg: (day ? T.whend : T.whens)[pick(4) % (day ? T.whend : T.whens).length], egm: T.mates[pick(5) % T.mates.length] };
     c.rules = T.twist + '\n' + T.rules(c); return day ? T.daily(c) : T.yearly(c);
   }
   function form(n, { born = null, day = null, free = false } = {}) { // Claude의 답이 지킬 틀(JSON 스키마). 문장 수와 칸의 차례를 여기서 정해 두면 앞부분이 늘 먼저 오고 빠지는 글이 없다

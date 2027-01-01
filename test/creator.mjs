@@ -67,6 +67,39 @@ test('모든 언어의 선택한 말투와 반전 요청을 2027·오늘 프롬�
   } finally { W.use(original); }
 });
 
+test('점괘의 이야깃거리는 고른 운세에서만 둘을 뽑고, 직접 적은 주제에는 넣지 않는다', () => {
+  const require = createRequire(import.meta.url);
+  const { Game, readShape } = require('../web/core.js'), F = require('../web/fortune.js');
+  const shape = readShape(new Game(BALLS[0], 343), 'all'), original = W.lang;
+  try {
+    for (const { id } of W.LANGS) {
+      W.use(id);
+      const { hook, whens } = W.t.ask;
+      assert.deepEqual(Object.keys(hook).sort(), ['all', 'health', 'love', 'money'], id);
+      assert.equal(whens.length, 12);
+      for (const list of Object.values(hook)) assert.equal(new Set(list).size, 16, id);
+      const day = { m: 1, d: 1, week: W.t.day.week[5], off: false, part: 1, last: '' };
+      for (const topic of Object.keys(hook)) for (const period of [null, day]) {
+        const seen = new Set();
+        for (let seed = 1; seed < 60; seed++) {
+          const message = F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf(topic), day: period });
+          const row = hook[topic].filter(x => message.includes(x + ' / ') || message.includes(' / ' + x));
+          assert.equal(row.length, 2, id + '/' + topic + '/' + seed);
+          row.forEach(x => seen.add(x));
+          assert.doesNotMatch(message, /undefined|NaN|\[object Object\]/);
+        }
+        assert.ok(seen.size > 12, id + '/' + topic);
+      }
+      const free = F.prompt(shape, BALLS[0], { topic: { ...F.topicOf('free'), text: id === 'ko' ? '우리 집 고양이' : id === 'en' ? 'my cat' : '猫' }, day: null });
+      assert.ok(Object.values(hook).flat().every(x => !free.includes(x + ' / ')), id);
+      assert.doesNotMatch(free, /undefined|NaN|\[object Object\]/);
+    }
+    W.use('ko');
+    for (const ok of ['잊고 있던 적립금이 돌아와요', '지금이 딱 좋아요']) assert.doesNotMatch(ok, W.t.ask.shape);
+    for (const no of ['긴 금이 뻗었어요', '볼에 금이 갔어요', '왁스가 벗겨졌어요']) assert.match(no, W.t.ask.shape);
+  } finally { W.use(original); }
+});
+
 test('도전 코드의 볼과 시드로 같은 왁스 껍질을 만든다', () => {
   const { Game } = createRequire(import.meta.url)('../web/core.js');
   const c = C.parse(C.code(round), BALLS.length);
