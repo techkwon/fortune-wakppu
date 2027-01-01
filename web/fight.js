@@ -17,7 +17,7 @@
     /* ---------- 누를 때 ---------- */
     function hit(h, p) { // h: 볼에 닿은 자리(없으면 빗나감), p: 화면 자리
       const g = P.game(), t = now(), wax = h && g.on[h.cell]; let crit = false; if (s.weak && s.weak.t < .001) s.weak = null;
-      if (s.weak) { const q = spot(g), v = P.view().cam, dx = (q[0] - p[0]) * v.w / v.h, dy = q[1] - p[1]; crit = Math.hypot(dx, dy) < .115; }
+      if (s.weak) { const q = spot(g), v = P.view().cam, dx = (q[0] - p[0]) * v.w / v.h, dy = q[1] - p[1]; crit = Math.hypot(dx, dy) < 2 * Math.max(34, Math.min(46, P.size()[1] * .0575)) / P.size()[1]; }
       if (crit) { const c = s.weak.c.d; g.blast(d => { const k = d[0] * c[0] + d[1] * c[1] + d[2] * c[2]; return k > .93 ? (1 - k) * .6 : -1; }, .02, 1.1); g.sv += 2.6; g.yv += (Math.random() - .5) * 1.6; g.ov = [g.ov[0], g.ov[1] + 1.1, g.ov[2]]; s.crits++; if (s.crits === 2 && P.learnt) P.learnt('weak'); s.weak = null; s.next = t + .16; const w = g.toWorld(h ? h.p : [0, 0, 1]); fx.star(w, calm ? .5 : 1); snd.play('sys', 'weak', .9); shake(1, .06); P.stop(.075); hum(34); }
       if (!h && !crit) return; s.hits++; const since = t - s.last; if (wax || crit) { s.combo += crit ? 2 : 1; s.last = t; s.best = Math.max(s.best, s.combo); show(crit); gauge(crit ? .125 : .036 * Math.min(1, .12 + 3.5 * since)); snd.play('sys', 'note', .34 + Math.min(.4, s.combo * .012), 0, Math.pow(2, STEP[Math.min(STEP.length - 1, s.combo % 22 > 10 ? 21 - s.combo % 22 : s.combo % 22)] / 12)); }
       const c = CHEER[s.cheer]; if (c && s.combo >= c) { shout(T().cheer[s.cheer]); s.cheer++; snd.play('sys', 'hey', .5 + s.cheer * .07); fx.up([0, .2, 0], ['#ffffff', '#ffe14d', P.ball().fx.c[0]], 8 + s.cheer * 5); if (!calm) { g.ov = [0, 2.1, 0]; g.sv += 1.5; } }
@@ -27,11 +27,13 @@
     function special() { if (P.phase() !== 'play' || s.gauge < 1 || s.wind || s.ko || learn() && !learn().last) return; const b = P.ball(), g = P.game(); s.used++; s.gauge = 0; s.told = 2; power.className = ''; gauge(0); shout(b.special.name + '!', 'big', 850); if (P.cry) P.cry(b.special.name + '!'); lines(true); s.weak = null; s.next = now() + .62; weakEl.hidden = true; snd.play('sys', 'power', 1); hum(20); s.to = rich(g); if (calm) { s.wind = .05; } else { s.wind = .26; P.slow(.22); g.sv -= 3; g.pain = 1; } P.film(b.special.name + '!'); }
     function rich(g) { let best = g.yaw, top = -1; for (let i = 0; i < 20; i++) { const y = g.yaw + (i - 10) * PI2 / 20, c = Math.cos(y), sn = Math.sin(y); let v = 0; for (const x of g.shell.cells) if (g.on[x.id]) { const z = x.d[2] * c - x.d[0] * sn; if (z > .1) v += x.area * z; } v *= 1 - .012 * Math.abs(i - 10); if (v > top) { top = v; best = y; } } return best; } // 왁스가 가장 많이 남은 쪽을 앞으로 돌린다
     function land() { const b = P.ball(), g = P.game(); g.smash(b.special.kind); P.slow(1); P.stop(.09); shake(2.2, .13); fx.star([0, .05, 1], calm ? .7 : 2.1); fx.boom([0, 0, .9], b.fx, 1.5); fx.ring([0, .05, 1], 1.5, '#ffffff', .42); hum(70); s.combo += 5; s.best = Math.max(s.best, s.combo); s.last = now(); show(false); setTimeout(() => lines(false), 420); }
+    power.addEventListener('click', e => { if (!e.detail) special(); }); // 키보드·보조 기기
     power.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); special(); });
     /* ---------- 매 장면 ---------- */
     function step(dt) { // 놀이 중일 때만
       const g = P.game(), t = now(), p = g.peeled, W = innerWidth;
       if (s.wind) { g.yaw += (s.to - g.yaw) * Math.min(1, dt * 15); g.yv = 0; s.wind -= dt; if (s.wind <= 0) { s.wind = 0; g.yaw = s.to; g.pose(); land(); } }
+      if (s.combo > 1) comboEl.lastElementChild.style.transform = 'scaleX(' + Math.max(0, 1 - (t - s.last) / LONG).toFixed(3) + ')';
       if (s.combo && t - s.last > LONG) { if (s.combo >= 5) comboEl.className = 'gone'; else comboEl.hidden = true; s.combo = 0; s.cheer = 0; }
       if (s.weak) { s.weak.t -= dt; if (s.weak.t <= 0 || !g.on[s.weak.c.id]) { s.weak = null; s.next = t + .12; } } const L = learn(); if (!s.weak && t > s.next && !s.ko && !(L && !L.weak)) { const c = aim(g); s.next = t + .3; if (c) { s.weak = { c, t: 2.3 }; weakEl.className = ''; void weakEl.offsetWidth; weakEl.className = 'on'; } }
       if (s.weak) { P.view().camera(); const q = spot(g), cv = P.size(); if (q[2] < .2) { s.weak = null; weakEl.hidden = true; } else { weakEl.hidden = false; weakEl.style.transform = `translate(${((q[0] + 1) / 2 * cv[0]).toFixed(1)}px,${((1 - q[1]) / 2 * cv[1]).toFixed(1)}px)`; } } else weakEl.hidden = true;

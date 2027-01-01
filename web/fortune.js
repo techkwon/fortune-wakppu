@@ -7,8 +7,9 @@
    보내는 것: 부서진 모양과 그 풀이(reading.js), 볼 이름, 고른 운세(직접 적은 글 포함), 띠와 별자리, 최근 점괘 제목, 오늘의 운세면 오늘 날짜와 아침·낮·저녁·밤. 생년월일, 성별, 행운 숫자·색·방향은 보내지 않는다.
    물음의 글, 말투와 장소 목록, 답 검사에 쓰는 낱말과 길이는 언어 파일(lang/)의 ask에 있다. 이 파일에는 어느 언어에서나 같은 규칙만 둔다.
    못 받으면 { code } 로 거절한다. 미리 써 둔 점괘로 때우지 않는다. */
-(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./reading.js'), require('./words.js')); else root.WakFortune = make(root.WakReading, root.WakWords); })(this, function (READING, WORDS) {
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(require('./reading.js'), require('./words.js')); else root.WakFortune = make(root.WakReading, root.WakWords); })(this, function createFortune(READING, WORDS, session) {
   'use strict';
+  session ||= {};
   const API = ''; // 비워 둔다. build.mjs가 dist를 만들 때 채운다
   const MODEL = 'claude-haiku-5-5';
   const A = () => WORDS.t.ask;
@@ -25,10 +26,12 @@
     ja: /自殺|自\s*死|死にた|しにた(?!ん)|死のう|死んで(?:しま|も|い|やる)|死ね(?:ば|る|たら)|死ぬ(?:方法|に|の|こと|しか)|消えた(?:い|くな)|消えて(?:しま|なくな)|いなくなりた|生きて(?:い)?(?:たくな|るのが(?:つら|辛|いや|嫌))|生きる(?:の|意味|理由)|リストカット|リスカ|自傷|飛び降り|首(?:を)?[吊つ]|遺書|(?:人生|全部|すべて|もう)[^。]{0,6}終わりにしたい|殴られ|虐待|暴力(?:を)?(?:受|ふる|振)|性(?:被害|暴力)|いじめられ/,
     zh: /自[杀殺]|自[残殘]|自[伤傷]|想死|不想活|不想再活|活不下去|活[着著](?:没|沒|好累|太累|[还還]有什[么麼])|想消失|(?:结束|結束)(?:生命|一切|自己)|了[结結](?:生命|自己)|[轻輕]生|割腕|跳[楼樓](?![价價大])|上吊|[遗遺][书書]|去死|死了(?:算|就|之)|想要?死|被打(?![动動折开開败敗扰擾造])|家暴|虐待|性侵|[猥]亵|猥褻|(?:爸爸?|妈妈?|媽媽?|父[亲親]|母[亲親]|老公|老婆|他|她|同[学學]|哥哥?|姐姐?|老[师師])[总總又常老天]?[是常天]?打我|[撑撐]不下去|被欺[负負]|[霸]凌/
   }, hurt = t => Object.keys(HURT).find(k => HURT[k].test(t.replace(/[\u2018\u2019\u02bc]/g, "'"))) || null; // 어느 언어의 글인지도 함께 알려 준다
-  const PRIVATE = /[\w.+-]+@[\w-]+\.\w|\d{2,4}[-.\s]?\d{3,4}[-.\s]?\d{4}|\d{6}\s*-?\s*\d{7}|\d{6,}/;
-  const wash = t => String(t || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/[<>{}\[\]"“”`\\|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, WORDS.t.look.max);
+  const PRIVATE = /[\p{L}\p{N}._%+-]+\s*@\s*[\p{L}\p{N}-]+\s*[.。]\s*[\p{L}\p{N}]|\p{Nd}{6,}|\p{Nd}{2,4}(?:[\p{Pd}.\s()−]*\p{Nd}{3,4}){2}/u;
+  const visible = t => String(t || '').replace(/\p{Cf}/gu, ''); // 서버는 검사를 하기 전에 wash를 부르므로 보이지 않는 문자가 번호를 나누지 않게 한다
+  const wash = t => visible(t).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/[<>{}\[\]"“”`\\|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, WORDS.t.look.max);
   function look(t) { // 보내기 전에 이 기기에서 먼저 살핀다 → {text} | {care 그 글의 언어} | {why}
-    const raw = String(t || ''), x = wash(raw); const h = hurt(raw); if (h) return { care: h }; if (PRIVATE.test(raw)) return { why: WORDS.t.look.private }; if (!/\p{L}/u.test(x) || x.length < 2 && !/\p{Script=Han}/u.test(x)) return { why: WORDS.t.look.short }; return { text: x };
+    const x = wash(t), probe = visible(t).normalize('NFKC'); // 전각 문자는 검사할 때만 바꾼다
+    const h = hurt(probe); if (h) return { care: h }; if (PRIVATE.test(probe)) return { why: WORDS.t.look.private }; if (!/\p{L}/u.test(x) || x.length < 2 && !/\p{Script=Han}/u.test(x)) return { why: WORDS.t.look.short }; return { text: x };
   }
 
   const apart = (list, old) => { const t = old.join(' '), x = list.filter(p => !A().apart(p, t)); return x.length > 4 ? x : list; }; // 최근 제목에 나온 장소와 소재는 고르지 않는다
@@ -36,7 +39,7 @@
     const T = A(), pick = k => { let s = (r.seed + k * 7919) | 0; s = Math.imul(s ^ s >>> 15, 0x2c1b3c6d); s = Math.imul(s ^ s >>> 12, 0x297a2d39); return (s ^ s >>> 15) >>> 0; }, old = day ? [...new Set([...(day.last ? [day.last] : []), ...recent])] : recent, free = topic.id === 'free', n = facts(r).length;
     const spot = apart(!day ? T.place : day.part === 3 ? T.night : (day.part === 2 ? T.eve : T.place).filter(p => !(day.off && T.shut.includes(p))), old), thing = apart(free || topic.id === 'health' ? T.thing.filter(x => !T.measure.includes(x)) : T.thing, old), easy = T.easy[pick(3) % T.easy.length]; // 장면이 한쪽으로 쏠리지 않게 장소와 소재를 판마다 하나씩 뽑는다. 몸을 재는 이야기로 새지 않게 줄자와 거울은 뺀다
     const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], at: k => spot[(pick(1) + k * 7) % spot.length], thing: thing[pick(2) % thing.length], easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map((_, i) => `"${i + 1}":"..."`).join(','), eg: (day ? T.whend : T.whens)[pick(4) % (day ? T.whend : T.whens).length], egm: T.mates[pick(5) % T.mates.length], nook: T.nook[pick(6) % T.nook.length] };
-    c.rules = T.rules(c); return day ? T.daily(c) : T.yearly(c);
+    c.rules = T.twist + '\n' + T.rules(c); return day ? T.daily(c) : T.yearly(c);
   }
   function form(n, { born = null, day = null, free = false } = {}) { // Claude의 답이 지킬 틀(JSON 스키마). 문장 수와 칸의 차례를 여기서 정해 두면 앞부분이 늘 먼저 오고 빠지는 글이 없다
     const L = A().aim(day), S = k => ({ type: 'string', description: L[k] || L.year }), box = p => ({ type: 'object', properties: p, required: Object.keys(p), additionalProperties: false }), rows = k => box(Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1), S(k)])));
@@ -68,7 +71,16 @@
   async function call(text, signal, onText) { const sample = await open(); if (!sample) throw { code: 'absent' }; const asked = sample(text, { model: MODEL, modelTier: 'quick', effort: 'low', cache: false, signal, ...(onText ? { onText: x => onText(x.text) } : {}) }), gone = signal && new Promise((_, no) => { const cut = () => no({ code: 'cancelled' }); signal.aborted ? cut() : signal.addEventListener('abort', cut, { once: true }); }); // 그만 기다리기로 하면 답이 없어도 바로 돌아온다
     const { text: t, modelApplied } = await (gone ? Promise.race([asked, gone]) : asked); return { t, model: modelApplied || null }; }
   /* ---------- 공개판: 서버에게 묻기 ---------- */
-  const me = () => { const K = 'wakppu-me'; try { let v = localStorage.getItem(K); if (!/^[0-9a-f]{24}$/.test(v || '')) { v = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem(K, v); } return v; } catch (e) { return ''; } }; // 하루 횟수를 셀 때만 쓰는 뜻 없는 번호
+  // 이 화면에서만 공유하는 난수. 새로고침하면 바뀌고 저장소에 남지 않는다.
+  function me() {
+    if (!session.id && typeof crypto !== 'undefined') session.id = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+    return session.id || '';
+  }
+  function forLanguage(id) {
+    const t = WORDS.get(id);
+    if (!API || !t) throw new Error('Unavailable language');
+    return createFortune(READING, { lang: id, t }, session);
+  }
   function pack(r, ball, { topic, born = null, recent = [], tone = 0, day = null }) { const L = r.crack.longest, p = r.pieces, B = WORDS.t.birth; // 서버로 가는 것은 이것이 전부다
     return { v: 1, lang: WORDS.lang, me: me(), topic: topic.id, text: topic.id === 'free' ? wash(topic.text) : '', ball: ball.id, tone, recent, shape: { seed: r.seed, girth: r.girth, wax: r.wax, pieces: { total: p.total, tiny: p.tiny, stuck: p.stuck, largestFallen: p.largestFallen }, crack: L ? { length: L.length, bend: L.bend, angleDeg: L.angleDeg } : null },
       born: born ? [B.animal.indexOf(born.animal), B.star.indexOf(born.star)] : null, day: day ? { m: day.m, d: day.d, w: WORDS.t.day.week.indexOf(day.week), off: !!day.off, part: day.part, last: day.last || '' } : null }; }
@@ -90,5 +102,5 @@
   }
   const ALIKE = { not_declared: 'absent', capability_disabled: 'absent', capability_removed: 'absent' };
   const sorry = e => { const S = WORDS.t.sorry, c = e && e.code, [head, body, again] = S[ALIKE[c] || c] || S.other; return { head: c === 'rate_limited' && e.reason === 'usage_limit' ? S.usage : head, body, again: !!again }; };
-  return { ask, open: () => API ? null : open(), prompt, form, pack, facts, check, sofar, front, look, wash, hurt, sorry, topicOf, idOf, TOPIC, MODEL, server: !!API }; // server: 허락 창이 없는 공개판인지
+  return { ask, forLanguage, open: () => API ? null : open(), prompt, form, pack, facts, check, sofar, front, look, wash, hurt, sorry, topicOf, idOf, TOPIC, MODEL, server: !!API }; // server: 허락 창이 없는 공개판인지
 });

@@ -8,14 +8,12 @@
   "assets": { "directory": "./dist/public", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
   // Claude가 안 되는 지역의 기계에서 부르지 않게 도쿄 가까이에서 돌린다
   "placement": { "region": "aws:ap-northeast-1" },
-  // 하루 횟수를 세는 곳. 올릴 때 저절로 만들어진다
-  "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meter"] }],
+  // 짧은 시간에 몰린 호출만 거른다. 같은 계정의 다른 서비스와 겹치지 않는 번호를 쓴다.
+  "ratelimits": [
+    { "name": "SESSION_BURST", "namespace_id": "387154721", "simple": { "limit": 5, "period": 10 } },
+    { "name": "NETWORK_BURST", "namespace_id": "387154722", "simple": { "limit": 100, "period": 10 } }
+  ],
   "vars": {
-    "DAY_MAX": "500",     // 하루에 볼 수 있는 점괘 수(모두 합쳐서). 넘으면 '오늘 점괘가 다 나갔어요'
-    "PERSON_MAX": "30",   // 한 기기의 하루 횟수
-    "PLACE_MAX": "300",   // 한 인터넷(학교, 회사)의 하루 횟수
-    "MINUTE_MAX": "40",   // 한 인터넷의 1분 횟수
     "OPEN": "1",          // "0"이면 점괘만 쉰다(부수기와 도감은 그대로)
     "GOOGLE_FILE": "",    // 구글 서치 콘솔이 준 확인 파일의 이름(google….html). 비밀이 아니다. 비워 두면 안 나온다
     "GOOGLE_CODE": "",    // 파일 대신 HTML 태그를 골랐을 때 content 안의 글자

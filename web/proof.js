@@ -8,22 +8,67 @@ window.WakProof = function (P) {
   const icon = (by, r) => by === 'crack' ? `<svg viewBox="0 0 32 32" style="transform:rotate(${-r.crack.longest.angleDeg}deg)"><path d="M4 16h23M18 7l9 9-9 9"/></svg>` : by === 'peel' ? `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" opacity=".35"/><path d="${arc(1 - r.wax.left)}"/></svg>` : '<svg viewBox="0 0 32 32"><path d="M5 9l8-4 3 8-7 4zM19 6l8 3-3 7-6-3zM8 21l9-3 2 8-8 2zM22 20l6-1 0 7-6 1z"/></svg>';
   const arc = q => { q = Math.min(.999, Math.max(.01, q)); const a = q * 2 * PI - PI / 2; return `M16 5A11 11 0 ${q > .5 ? 1 : 0} 1 ${(16 + 11 * Math.cos(a)).toFixed(2)} ${(16 + 11 * Math.sin(a)).toFixed(2)}`; };
   const JELLY = '<u class="jelly"><s></s><s></s><s></s></u>';
-  function fill(f) { // 온 만큼 채운다. 이미 나온 글은 건드리지 않는다
-    if (!s) return; s.L.forEach((li, i) => { const y = li.querySelector('.say'); if (!y.dataset.on) { y.dataset.on = 1; y.textContent = f.lines[i]; } if (f.next && !y.querySelector('.next')) y.append(el('span', 'next', (T().split || '') + f.next[i])); });
-    if (f.sum && !s.long) { const G = $('long'), W = { ...T().long, ...(P.words && P.words()) }; s.long = true; G.firstElementChild.textContent = W.sum; $('sum').textContent = f.sum; [[W.when, f.when], [W.mate, f.mate], [W.todo, f.todo]].forEach(([a, b], i) => { const d = G.querySelectorAll('dl>div')[i]; d.firstElementChild.textContent = a; d.lastElementChild.textContent = b; }); }
-    s.pend = !!f.part; if (s.told) { $('ing').hidden = !s.pend; if (s.long) { $('long').hidden = $('down').hidden = false; } else if (!s.pend) P.wide(false); } more();
+  // 짧은 이야기 공개와 상세 응답 도착 중 늦은 쪽이 딱 한 번 펼친다.
+  // 직접 접으면 data-wide만 바뀌므로 뒤늦은 fill()이 다시 열지 않는다.
+  function reveal() {
+    if (!s.told || !s.long || !$('long').hidden || s.t < s.readUntil) return;
+    $('long').hidden = $('down').hidden = false;
+    P.wide(true);
+    if (!s.scrolled) $('sheet').scrollTop = $('talk').scrollTop = 0;
   }
-  function show(r, f) {
-    stop(); const list = $('lines'), C = WakReading.clues(r); list.textContent = ''; s = { r, C, t: 0, i: -1, on: -1, k: 0, now: -1, up: 0, auto: true, L: [], gap: 1.6, long: false, pend: true, told: false }; const G = $('long'); G.hidden = true; G.className = ''; $('down').hidden = $('ing').hidden = true; $('ing').innerHTML = JELLY; P.wide(false);
+  function fill(f) { // 온 만큼 채운다. 이미 나온 글은 건드리지 않는다
+    if (!s) return;
+    s.text = f.lines;
+    if (s.nextAt === Infinity) s.nextAt = s.t + 1.8;
+    s.L.forEach((li, i) => { const y = li.querySelector('.say'); if (!y.dataset.on) { y.dataset.on = 1; y.textContent = f.lines[i]; } if (f.next && !y.querySelector('.next')) y.append(el('span', 'next', (T().split || '') + f.next[i])); });
+    if (f.sum && !s.long) { const G = $('long'), W = { ...T().long, ...(P.words && P.words()) }; s.long = true; G.firstElementChild.textContent = W.sum; $('sum').textContent = f.sum; [[W.when, f.when], [W.mate, f.mate], [W.todo, f.todo]].forEach(([a, b], i) => { const d = G.querySelectorAll('dl>div')[i]; d.firstElementChild.textContent = a; d.lastElementChild.textContent = b; }); }
+    s.pend = !!f.part;
+    if (s.told) { $('ing').hidden = !s.pend; reveal(); }
+    more();
+  }
+  function show(r, f, quick = false) {
+    stop(); const list = $('lines'), C = WakReading.clues(r); list.textContent = ''; s = { r, C, t: 0, i: -1, on: -1, k: 0, now: -1, up: 0, auto: true, L: [], text: null, nextAt: .6, readUntil: 0, scrolled: false, long: false, pend: true, told: false }; const G = $('long'); G.hidden = true; G.className = ''; $('down').hidden = $('ing').hidden = true; $('ing').innerHTML = JELLY; P.wide(false);
     C.forEach((c, i) => { const b = el('button'), h = el('span', 'why'), ic = el('i'); ic.innerHTML = icon(c.by, r); h.append(el('b', '', c.say), ' ', el('em', '', c.mean)); b.type = 'button'; const y = el('span', 'say'); y.innerHTML = JELLY; b.append(ic, h, y); b.onclick = () => { if (!s) return; all(); snd.wake(); point(i); }; const li = el('li'); li.append(b); list.append(li); s.L.push(li); });
-    const S = r.name || WakReading.shape(r), e = $('seal'); e.textContent = ''; e.append(el('b', '', S.name), el('span', '', T().tier[S.tier])); e.className = 't' + S.tier; e.hidden = true; e.onclick = () => { snd.play('sys', 'tap'); rule(r); }; document.body.dataset.proof = 1; $('talk').scrollTop = 0; if (f) fill(f); more(); if (calm) { all(); seal(); }
+    const S = r.name || WakReading.shape(r), e = $('seal'); e.textContent = ''; e.append(el('b', '', S.name), el('span', '', T().tier[S.tier])); e.className = 't' + S.tier; e.hidden = true; e.onclick = () => { snd.play('sys', 'tap'); rule(r); }; document.body.dataset.proof = 1; $('talk').scrollTop = 0; // 건너뛰기는 기다리는 연출만 줄인다. 점괘가 도착한 뒤부터 요약을 읽을 시간을 잰다.
+    if (calm || quick || !f) {
+      s.L.forEach((_, i) => open(i));
+      s.i = s.C.length - 1;
+      s.nextAt = Infinity;
+    }
+    if (f) fill(f);
+    if (calm) seal();
+    more();
   }
   function seal() { const e = $('seal'); if (!e.hidden || !s) return; e.hidden = false; if (calm) return; e.classList.add('go'); snd.play('sys', 'stamp'); P.shake(.8, .02); P.hum(35); }
   const more = () => { const t = $('talk'); document.body.dataset.more = t.scrollHeight > t.clientHeight + 6 && t.scrollTop + t.clientHeight < t.scrollHeight - 6 ? 1 : 0; }; $('talk').addEventListener('scroll', more, { passive: true });
-  function follow(li) { const t = $('talk'), a = li.offsetTop - t.offsetTop, b = a + li.offsetHeight; if (b > t.scrollTop + t.clientHeight - 18 || a < t.scrollTop) { try { t.scrollTo({ top: Math.max(0, b - t.clientHeight + 22), behavior: calm ? 'auto' : 'smooth' }); } catch (e) { t.scrollTop = b - t.clientHeight + 22; } } more(); }
+  function reading() {
+    if (!s || (s.told && !$('long').hidden)) return;
+    s.scrolled = true;
+    s.readUntil = s.t + .8;
+  }
+  for (const event of ['touchmove', 'wheel', 'keydown']) $('sheet').addEventListener(event, reading, { passive: true });
+  function follow(li) {
+    if (s.scrolled) return;
+    const sheet = $('sheet'), talk = $('talk');
+    // 가로 화면에서는 글 대신 결과 판 전체가 스크롤되고 맨 아래에 공유 단추가 고정된다.
+    const outer = sheet.scrollHeight > sheet.clientHeight + 6 && talk.scrollHeight <= talk.clientHeight + 1;
+    const t = outer ? sheet : talk, top = li.offsetTop - (outer ? 0 : talk.offsetTop);
+    const bottom = top + li.offsetHeight, room = t.clientHeight - (outer ? $('acts').offsetHeight : 0);
+    if (bottom > t.scrollTop + room - 18 || top < t.scrollTop) {
+      const y = Math.max(0, bottom - room + 22);
+      try { t.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }); } catch (e) { t.scrollTop = y; }
+    }
+    more();
+  }
   function open(i) { const li = s && s.L[i]; if (li && !li.classList.contains('open')) li.classList.add('open'); }
-  function all() { if (!s) return; s.auto = false; s.L.forEach((x, i) => open(i)); $('sheet').classList.add('told'); tell(); }
-  function tell() { if (!s || s.told) return; s.told = true; $('ing').hidden = !s.pend || !s.L.some(x => x.querySelector('.say').dataset.on); if (s.long || s.pend) { if (s.long) $('long').hidden = $('down').hidden = false; P.wide(true); $('talk').scrollTop = 0; } more(); } // 근거를 다 짚으면 아래 판이 올라오면서 문장마다 뒷이야기가 붙고 총평까지 펼쳐진다. 처음부터 읽게 맨 위로
+  function all() { if (!s || !s.text) return; s.auto = false; s.L.forEach((x, i) => open(i)); $('sheet').classList.add('told'); tell(); }
+  function tell() {
+    if (!s || s.told) return;
+    s.told = true;
+    $('ing').hidden = !s.pend;
+    reveal();
+    more();
+  }
   function clear() { P.view().unline(); if (s && s.up) { s.up = 0; P.game().sink(); } P.aim.lift = .2; }
   const peek = a => { const most = P.ball().turn || 9, t = Math.abs(a) - .87; return t <= 0 ? 0 : t <= most ? -Math.sign(a) * t : P.turnTo(a); }; // 얼굴이 되도록 앞에 남게, 금이 보일 만큼만 돌린다
   function point(i) { // 이번 줄의 근거를 짚는다
@@ -34,7 +79,18 @@ window.WakProof = function (P) {
   }
   function rest() { if (!s) return; clear(); s.on = -1; s.auto = false; s.L.forEach(x => x.classList.remove('hit')); $('gauge').hidden = true; $('sheet').classList.add('told'); P.game().face = 0; if (!s.told) { snd.play('sys', 'word'); tell(); } } // 다 짚으면 속 캐릭터가 다시 앞을 본다
   function step(dt) {
-    if (!s) return; s.t += dt; if (s.t > .5) seal(); if (s.auto) { const n = Math.floor((s.t - .95) / s.gap); if (n > s.i && s.t > .95) { s.i = n; if (n < s.C.length) point(n); else rest(); } } if (s.on < 0) return; const c = s.C[s.on], was = s.k; s.k += dt; const u = Math.min(1, s.k / .7), e = 1 - (1 - u) ** 3, n = Math.round(c.num * e); if (n !== s.now) { s.now = n; $('gauge').firstElementChild.textContent = n + c.sign; if (u < 1 && Math.random() < .4) snd.play('sys', 'note', .16, 0, 1 + u); }
+    if (!s) return;
+    s.t += dt;
+    if (s.t > .5) seal();
+    if (s.auto && s.t >= s.nextAt) {
+      if (++s.i < s.C.length) {
+        point(s.i);
+        s.nextAt = s.t + Math.min(2.4, Math.max(1.6, WakWords.em(s.text[s.i]) * .08));
+      } else rest();
+    }
+    if (s.readUntil && s.t >= s.readUntil) { s.readUntil = 0; reveal(); more(); }
+    if (s.on < 0) return;
+    const c = s.C[s.on], was = s.k; s.k += dt; const u = Math.min(1, s.k / .7), e = 1 - (1 - u) ** 3, n = Math.round(c.num * e); if (n !== s.now) { s.now = n; $('gauge').firstElementChild.textContent = n + c.sign; if (u < 1 && Math.random() < .4) snd.play('sys', 'note', .16, 0, 1 + u); }
     if (s.line) { s.line.go = e * 1.01; s.line.wide = (c.by === 'crack' ? .019 : .013) * (1 + .35 * Math.sin(s.k * 9) * Math.exp(-s.k)); } if (was < .3 && s.k >= .3 && c.by === 'peel' && s.spot && !calm) { const w = P.game().toWorld(s.spot); fx.ring([w[0], w[1], Math.max(.4, w[2])], .8, '#ffe14d', .5); fx.up([w[0] * .8, w[1], w[2] * .6], ['#ffffff', '#ffe14d'], 12); }
     if (s.up && s.k > 1.35) { s.up = 0; P.game().sink(); } if (!s.auto && s.k > 3.2) rest();
   }
@@ -49,5 +105,5 @@ window.WakProof = function (P) {
     part(R.peel, Object.entries(T().place).map(([k, p]) => [my('peel').key === k, '', p[0], p[1]])); part(R.pieces, Object.entries(T().count).map(([k, p]) => [my('pieces').key === k, '', T().rule[k] || p[0], p[1]]), true);
     part(R.shape, WakReading.SHAPE.map(([id, , rate]) => [S.id === id, '', T().shape[id][0], `${T().shape[id][1]} · ${T().tier[WakReading.tier(rate)]}`]), true); box.append(el('p', 'tiny', R.note)); P.cover('rule');
   }
-  return { show, fill, all, step, stop, rule, seal, get on() { return !!s; }, get busy() { return !!(s && (s.auto || s.on >= 0)); } };
+  return { show, fill, all, step, stop, rule, seal, get on() { return !!s; }, get busy() { return !!(s && ((s.auto && s.text) || s.readUntil || s.on >= 0)); } };
 };

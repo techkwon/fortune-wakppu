@@ -6,14 +6,41 @@
 
 왁스를 입힌 말랑이 볼을 10초 동안 부수면, 부서진 모양으로 2027년 운세를 봐 주는 게임이에요.
 
+- 2027년 붉은 양의 해, 주인공은 **적양**이에요. 5초 안내가 끝나면 적양이 떨어지고, 적양을 깨면 운세가 나와요.
 - 볼 77개가 저마다 다르게 부서지고 소리도 달라요. 부수면 안에서 말랑이가 깨어나요.
 - 점괘는 Claude Haiku 5.5가 그때그때 새로 써요. 맞히는 점이 아니라 웃으려고 보는 점이에요.
-- 오늘의 운세, 도감, 공유 카드 아홉 가지, 세로 영상까지 있어요.
+- 명탐정이나 결승전 해설자처럼 AI가 운세를 들려줄 말투를 고를 수 있어요.
+- 오늘의 운세, 도감, 기록 카드, 운세 카드 아홉 가지, 다국어 쇼츠를 만들 수 있어요.
 - 한국어, English, 日本語, 简体中文, 繁體中文으로 나와요.
 
 [English](#english)
 
 ![볼 77개가 부서진 모습](docs/balls.jpg)
+
+## 휴대폰으로 한 판 하기
+
+1. 좌우 화살표로 볼을 고르고, 보고 싶은 운세와 **AI 말투**를 골라요. 처음에는 2027년의 주인공 적양과 총운이 선택돼 있어요. 깜빡이는 **튜토리얼**을 누르면 점괘 요청 없이 연습할 수 있고, 적양을 깨면 이 단추는 사라져요.
+2. 볼을 누르거나 **10초 부수기**를 눌러요. 반짝이는 약점을 노리고 필살기가 차면 아래 단추를 누르세요. 다른 앱에 다녀왔을 때는 **이어 하기**를 누르면 돼요.
+3. 벗긴 왁스 1%마다 10점, 최고 콤보 1회마다 5점을 받아요. 72%를 벗기고 최고 콤보가 20이면 820점이에요.
+4. 제목과 짧은 점괘를 읽고 나면 휴대폰에서도 뒷이야기와 총평이 자동으로 펼쳐져요. **접기**로 짧게 보거나 **모두 펼치기**로 다시 읽을 수 있어요. **다시 뽑기**에서 말투를 바꾸면 같은 모양으로 새 점괘를 받아요. 오늘의 볼도 다시 뽑을 수 있어요. 이미 얻은 점수와 보상은 그대로이고 도장은 하루 하나예요.
+5. **공유**에서 기록 카드와 운세 카드를 고를 수 있어요. 점괘가 쉬는 중에도 기록 카드는 만들 수 있어요.
+
+도감에 저장 경고가 보이면 이 창을 닫을 때 새 기록이 사라질 수 있어요. 간직하고 싶은 기록 카드는 먼저 이미지로 저장하세요.
+
+## 쇼츠 만들기
+
+1. 결과에서 **쇼츠**를 눌러요. AI 점괘가 있으면 점괘 영상부터 열려요. 첫 장면은 실제로 왁스가 가장 많이 깨진 순간이에요. 점괘 제목, 이야기, 행운템이 이어져요.
+2. 영상 언어를 골라요. 한국어, 영어, 일본어, 중국어 간체와 번체를 지원해요. 다른 언어의 점괘는 **이 언어로 AI 점괘 뽑기**를 눌러야 새로 요청해요. 같은 모양에 대한 새로운 이야기라 언어마다 내용이 달라질 수 있어요. 같은 편집 화면에서 이미 받은 언어로 돌아오면 다시 호출하지 않아요.
+3. 720p나 1080p, 음악과 효과음·효과음만·무음 중 원하는 조합을 고르세요. 편집 화면의 소리 선택은 플레이 중 음소거와 별개예요. 영상이 완성될 때까지 창을 열어 두세요. 브라우저에 따라 MP4 또는 WebM으로 저장돼요.
+4. 세로 표지와 자막 파일(SRT)을 저장하고 제목·설명을 복사할 수 있어요. 자막은 영상에 표시되는 문구와 같은 시간표를 써요. 업로드할 때는 직접 내용을 확인하세요.
+
+AI 점괘가 쉬는 동안에는 실제 점수와 최고 콤보를 보여 주는 기록 영상을 만들 수 있어요. 새로고침 후 다시 연 오늘의 점괘에는 원본 플레이 장면이 없어 표지와 게시 문구만 만들 수 있어요.
+
+### 선택 기능인 시청자 도전
+
+**도전 코드 넣기**는 기본으로 꺼져 있어요. 선택하면 볼 번호와 처음 껍질을 만드는 숫자, 목표 점수만 영상과 설명에 들어가요. 시청자는 첫 화면의 **도전**에서 코드를 입력해 같은 볼에 도전할 수 있어요. 공개 HTTPS 주소에서는 도전 링크도 복사할 수 있어요.
+
+코드는 브라우저가 직접 해석해요. 계정이나 점수 서버가 없고, 게임은 순위나 기록의 진위를 인증하지 않아요. 커스텀 모드는 도감과 도장을 바꾸지 않아요. 평소처럼 AI 점괘를 요청하면 점괘에 필요한 정보만 전송돼요.
 
 ## 내 게임으로 열기
 
@@ -32,18 +59,17 @@ API 키 하나만 있으면 돼요. 휴대폰으로도 할 수 있어요.
 
 > **키는 3번의 칸에만 넣으세요.** 코드, 깃헙, 채팅에는 적지 마세요. 키가 새어 나갔으면 Console에서 바로 지우고 새로 만드세요.
 
-## 드는 돈
+## AI 이용량과 비용
 
-- 점괘 한 번에 0.0008달러쯤 들어요(약 1원). 2026년 12월에 진짜로 여러 번 돌려 보고 어림한 값이에요.
-- 처음 한도는 하루 500번이라, 다 써도 하루 1달러를 넘지 않게 잡았어요.
-- 한도를 넘으면 "오늘 점괘가 다 나갔어요"가 나오고, 부수기와 도감은 그대로 돼요. 한국 시각 자정에 다시 열려요.
-- Cloudflare는 무료 요금제로 시작할 수 있어요. 한도와 요금은 [Cloudflare 안내](https://developers.cloudflare.com/workers/platform/pricing/)에서 확인하세요.
+게임에는 하루 점괘 수 상한이 없어요. 점괘를 다시 뽑거나 다른 언어로 새로 요청하면 AI 이용량에 포함돼요. 실제 이용료는 호출량에 따라 달라지므로 운영자는 [Claude Console의 지출 설정](https://platform.claude.com/spending/spend-limits)을 확인하세요.
+
+짧은 시간에 비정상적으로 몰린 요청에만 잠시 대기를 안내해요. 앱이 사용하는 서버 데이터베이스는 없어요. [Cloudflare의 호출 제한](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)은 접속 위치별로 계산되며 비용 상한을 보장하지 않아요.
 
 ## 바꾸거나 멈추기
 
 | 하고 싶은 일 | 하는 곳 |
 |---|---|
-| 하루 점괘 수 바꾸기 | 내 저장소의 `wrangler.jsonc`에서 `DAY_MAX` |
+| 짧은 시간에 몰리는 호출 조정 | `wrangler.jsonc`의 `ratelimits`. 기본값은 10초 동안 한 화면 5회, 같은 인터넷 100회 |
 | 점괘만 멈추기 | 같은 파일의 `OPEN`을 `"0"`으로. 급하면 Cloudflare에서 이 Worker의 설정에 있는 변수 `OPEN`을 0으로(다음에 고쳐 올리면 파일의 값으로 돌아가요) |
 | 키 바꾸기 | Cloudflare에서 이 Worker의 설정에 있는 비밀 값 `ANTHROPIC_API_KEY` |
 | 검색에 나오는 제목과 소개 글 바꾸기 | `server/say.js`와 `web/lang/`의 `name.page` |
@@ -67,31 +93,31 @@ API 키 하나만 있으면 돼요. 휴대폰으로도 할 수 있어요.
 
 - **기기에만 남는 것:** 도감, 별, 도장, 오늘의 점괘. 생년월일은 기기에서 띠와 별자리로 바꾼 뒤 바로 버려요.
 - **Claude에게 가는 것:** 고른 운세, 부서진 모양의 숫자, 지난 점괘 제목, 띠와 별자리(넣었을 때만), 직접 적은 글(적었을 때만).
-- **서버에 하루만 있는 것:** 횟수를 세려고 기기 번호와 인터넷 주소를 알아볼 수 없게 바꾼 값. 다음 날 지워요. 적은 글과 점괘는 저장하지 않아요.
+- 게임 서버는 질문·점괘·영상·순위를 DB에 저장하지 않아요. Cloudflare에서 짧은 시간의 과다 호출을 확인하려고 10초 구간마다 바뀌는 값을 사용해요. 화면을 새로 열면 임시 번호도 달라져요. Claude에 보낸 정보에는 Anthropic의 처리 정책이 적용돼요.
+- 영상과 표지는 브라우저에서 만들어요. 영상 언어를 바꿔 점괘를 새로 뽑을 때는 직접 쓴 주제 대신 총운을 사용하며 띠·별자리와 이전 점괘 제목은 보내지 않아요.
 - 전화번호나 메일처럼 보이는 글은 보내기 전에 막아요. 힘든 마음이 보이는 글에는 점괘 대신 도움받을 곳을 보여 줘요.
 
 ## 학교에서 쓸 때
 
 - 학생에게 이름, 학교, 학번, 전화번호를 적지 않게 알려 주세요. 안내는 글을 적는 칸 바로 아래와 도감 맨 아래 '이 게임은요'에도 있어요.
-- 한 반이 같은 와이파이로 함께 해도 1분에 40번까지 돼요.
+- 같은 와이파이의 여러 학생이 함께 플레이할 수 있어요. 짧은 시간에 많은 요청이 몰리면 잠시 뒤 다시 시도하세요.
 - 14세 미만이 쓰는 곳이라면 보호자 동의가 필요한지 먼저 확인하세요. [Anthropic의 미성년자 관련 안내(영어)](https://support.claude.com/en/articles/9307344-responsible-use-of-anthropic-s-models-guidelines-for-organizations-serving-minors)도 함께 봐 주세요.
 - API 키는 선생님만 가지고 있어야 해요. 학생에게 나눠 주지 마세요.
 
 ## 점괘가 안 되는 곳
 
-Claude API를 쓸 수 없는 나라와 지역(중국 본토, 홍콩, 마카오 등)에서는 부수기와 도감만 돼요. 목록은 `server/regions.js`에 있어요.
+Claude API를 쓸 수 없는 나라와 지역(중국 본토, 홍콩, 마카오 등)에서는 부수기와 도감, 기록 카드 공유를 할 수 있어요. 목록은 `server/regions.js`에 있어요.
 
 ## 내 컴퓨터에서 돌리기
 
 Node.js 22 이상이 필요해요.
 
 ```sh
-npm install
-cp .dev.vars.example .dev.vars   # 이 파일에만 키를 적어요
+npm ci
 npm run dev
 ```
 
-키 없이 서버를 시험하려면 `npm test`를 돌려요. 가짜 Claude로 확인하니 돈이 들지 않아요. 코드가 어떻게 되어 있는지, 볼을 더하는 법은 [docs/code.md](docs/code.md)에 있어요.
+키 없이도 플레이와 기록 카드 저장을 확인할 수 있어요. 이때 AI 점괘 자리에는 휴식 안내가 나와요. `npm test`는 점수·저장·다국어·도전 코드·과다 요청과 모의 점괘 응답을 검사해요. 실제 Claude를 호출하지 않아요. 코드가 어떻게 되어 있는지, 볼을 더하는 법은 [docs/code.md](docs/code.md)에 있어요.
 
 ## 사용 조건
 
@@ -112,6 +138,6 @@ npm run dev
 3. Paste the key into `ANTHROPIC_API_KEY` and leave everything else as it is.
 4. Open the address you get and smash one squishy to check that a fortune appears.
 
-Never put the key in code or in the repository. The default cap is 500 fortunes a day (`DAY_MAX` in `wrangler.jsonc`), and setting `OPEN` to `"0"` pauses fortunes only. If the game says the fortune shop is taking a break, check the key, your Console balance and spend limit, and `OPEN`.
+Never put the key in code or in the repository. The game has no daily quota. Short bursts of abnormal traffic are throttled. Setting `OPEN` to `"0"` pauses AI readings only. Scores, collections, Shorts and challenge codes stay on the device. New AI readings use the configured API. If the game says the fortune shop is taking a break, check the key, your Console balance and spend limit, and `OPEN`.
 
 Code, art and music are under the [MIT license](LICENSE). Fonts and libraries keep their own licenses, listed in [CREDITS.md](CREDITS.md).
