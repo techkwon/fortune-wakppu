@@ -40,6 +40,43 @@
 
   /* ---------- 스타일. lab.shot(가로, 세로, 구도, 그림을 받는 함수)이 그 자리에서 볼을 새로 찍는다 ---------- */
   const DRAW = {
+    record(c, d, f, lab) {
+      // 점괘와 직접 쓴 주제를 쓰지 않고 실제로 깬 볼만 다시 촬영한다.
+      const { w: W, h: H } = f, s = d.scene, r = d.record, t = WORDS.t.play;
+      const font = n => V.ROUND + ' ' + n + 'px ' + F.ROUND;
+      const small = n => '700 ' + n + 'px ' + F.SANS;
+      const pad = at(f, 0, 190, 0), panel = at(f, 818, 1120, 606);
+      const ink = '#651527', paper = '#fff6de', mid = W / 2;
+      c.fillStyle = s.bg; c.fillRect(0, 0, W, H);
+      c.fillStyle = mix(s.bg, s.ink, .48);
+      for (let k = 0; k < 16; k++) {
+        const a = k * Math.PI / 8, y = panel - 215;
+        c.beginPath(); c.moveTo(mid, y);
+        c.arc(mid, y, H, a, a + Math.PI / 16); c.fill();
+      }
+      say(c, WORDS.t.name.word, 62, pad + 87, font(48), s.text, 'left', 530);
+      say(c, t.record, W - 62, pad + 86, small(37), s.text, 'right', 395);
+      const stamp = at(f, 136, 150, 98);
+      say(c, d.stamp, mid, pad + 112 + stamp, font(stamp), s.text, 'center', W - 90);
+      lab.shot(W, H, { top: pad + 128 + stamp, bottom: panel - 3, most: 1.1, lift: .18, scene: s, alone: true, mood: 1 }, im => c.drawImage(im, 0, 0));
+      const end = panel + at(f, 425, 452, 387);
+      c.fillStyle = ink; round(c, 48, panel + 13, W - 96, end - panel, 62); c.fill();
+      c.fillStyle = paper; round(c, 48, panel, W - 96, end - panel, 62); c.fill();
+      const y = panel + 84;
+      say(c, r.ball, mid, y, font(60), ink, 'center', W - 180);
+      const labels = [t.points, t.best, t.peel], stats = [r.score.toLocaleString(WORDS.lang), r.combo, r.peel + '%'];
+      const shift = !r.rewards.length ? 36 : 0;
+      labels.forEach((label, i) => {
+        const x = mid + (i - 1) * 310;
+        say(c, label, x, y + 68 + shift, small(36), ink, 'center', 294);
+        say(c, String(stats[i]), x, y + 170 + shift, font(101), i ? ink : '#dc2724', 'center', 288);
+      });
+      if (r.rewards.length) {
+        c.fillStyle = '#ffd99e'; c.fillRect(105, end - 106, W - 210, 4);
+        say(c, t.rewards + '   ' + r.rewards.join(' · '), mid, end - 41, small(41), ink, 'center', W - 180);
+      }
+      say(c, home(d), mid, end + 73, small(32), s.text, 'center', W - 112);
+    },
     digits(c, d, f, lab) { // 2027의 0이 부서진 볼. 오늘의 운세면 날짜 사이의 점이 부서진 볼
       const { w: W, h: H } = f, s = d.scene; c.fillStyle = s.bg; c.fillRect(0, 0, W, H); const top = at(f, 44, 672, 28), cell = at(f, 432, 456, 330), X = [W * .272, W * .728]; let size = cell * 1.36; c.fillStyle = s.text; c.textAlign = 'center'; c.font = `${V.ROUND} ${size}px ${F.ROUND}`; if (WORDS.t.lat) { const k = c.measureText('7').actualBoundingBoxAscent; if (k > cell * .93) { size *= cell * .93 / k; c.font = `${V.ROUND} ${size}px ${F.ROUND}`; } } const base = i => top + cell * (i + 1) - cell * .055 + i * 14; if (d.day) { const [m, n] = d.md.map(String), z = m.length > 1 ? size * .66 : size; c.font = `${V.ROUND} ${z}px ${F.ROUND}`; c.fillText(m, X[0], base(0) - (size - z) * .36); c.font = `${V.ROUND} ${size}px ${F.ROUND}`; const e = n.padStart(2, '0'); c.fillText(e[0], X[0], base(1)); c.fillText(e[1], X[1], base(1)); } else { c.fillText('2', X[0], base(0)); c.fillText('2', X[0], base(1)); c.fillText('7', X[1], base(1)); }
       const q = cell * 1.5; lab.shot(q, q, { top: q * .17, bottom: q * .845, most: 9, lift: .14, alone: true, floor: false, scene: s }, im => c.drawImage(im, X[1] - q / 2, top + cell / 2 - q / 2 + cell * .012));

@@ -57,8 +57,10 @@ export function game(html, l, o) {
   const S = SAY[l], T = pack(l), U = T.ui, live = T.about.say.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('');
   const fill = { t: (m, a, k, b) => `${a}${esc(U[k] ?? '')}${b}`, a: (m, k) => `data-a="${k}" aria-label="${esc(U[k] ?? '')}"`, p: (m, k) => `data-p="${k}" placeholder="${esc(U[k] ?? '')}"` };
   return html.replace(/(<[^>]*\sdata-t="(\w+)"[^>]*>)(<\/)/g, (m, a, k, b) => fill.t(m, a, k, b)).replace(/data-a="(\w+)"/g, fill.a).replace(/data-p="(\w+)"/g, fill.p)
+    .replace(/(<[^>]*\sdata-play="(\w+)"[^>]*>)(<\/)/g, (_, a, key, b) => a + esc(T.play[key]) + b)
+    .replace('<a href="" data-play="reload"', '<a href="' + home(l) + '" data-play="reload"')
     .replace('<html lang="ko">', () => `<html lang="${T.html}" style='${css(T)}'>`).replace('<!--head-->', () => head(l, { ...o, kind: 'home' })).replaceAll('__LANG__', l).replace('__PATH__', o.path)
-    .replace('<h1 id="title"></h1>', () => `<h1 id="title" style="font-size:min(${(92 / WakWords.em(T.name.big)).toFixed(2)}vw,17vh,150px)">${esc(T.name.big)}</h1>\n  <p class="hide">${esc(S.desc)}</p>`)
+    .replace('<h1 id="title"></h1>', () => `<h1 id="title" style="--logo:${(92 / WakWords.em(T.name.big)).toFixed(2)}vw">${T.name.two.map(part => `<span>${esc(part)}</span>`).join('')}</h1>\n  <p class="hide">${esc(S.desc)}</p>`)
     .replace('<section id="about" class="over scroll" hidden><div></div></section>', () => `<section id="about" class="over scroll" hidden><div><h2>${esc(T.about.title)}</h2>${live}<a class="more" href="${guide(l)}">${esc(S.guide)}</a></div></section>`)
     .replace('<!--lead-->', () => `<noscript><div class="plain"><h1>${esc(S.h)}</h1><p>${esc(S.intro)}</p><ol>${S.how[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p><a href="${guide(l)}">${esc(S.guide)}</a></p><p>${LANGS.map(x => `<a href="${home(x)}" hreflang="${x}" lang="${x}">${esc(WakWords.LANGS.find(y => y.id === x).own)}</a>`).join(' ')}</p></div></noscript>`);
 }
@@ -83,7 +85,7 @@ export function about(l, o) {
   return shell(l, head(l, { ...o, kind: 'guide' }), `<header><a class="brand" href="${home(l)}">${esc(S.brand)}</a><a class="go" href="${home(l)}">${esc(S.play)}</a></header>
 <main>
 <section class="top"><h1>${esc(S.h)}</h1>${say(S.intro)}<a class="go big" href="${home(l)}">${esc(S.play)}</a><img src="/hero.webp" width="640" height="640" alt="${esc(name(l, 'goldpig'))}" fetchpriority="high"></section>
-<section><h2>${esc(S.how[0])}</h2><ol class="how">${S.how[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>
+<section><h2>${esc(S.how[0])}</h2><ol class="how">${S.how[1].map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${esc(T.play.rule)}. ${esc(T.play.recordHelp)}</p></section>
 <section><h2>${esc(S.luck[0])}</h2>${say(S.luck[1])}<ul class="luck">${['all', 'money', 'love', 'health'].map(k => `<li>${esc(P[k].luck)}</li>`).join('')}<li>${esc(P.free.name)}</li><li>${esc(S.luck[2])}</li></ul></section>
 <section><h2>${esc(S.rule[0])}</h2>${say(S.rule[1])}<table><thead><tr><th scope="col">${esc(S.rule[2])}</th><th scope="col">${esc(S.rule[3])}</th></tr></thead><tbody>${T.way.map(([d, m]) => `<tr><th scope="row">${esc(d)}</th><td>${esc(m)}</td></tr>`).join('')}</tbody></table></section>
 <section><h2>${esc(S.ball[0])}</h2>${say(S.ball[1])}<ul class="balls">${ZODIAC.map(id => `<li><img src="/thumbs/${id}.webp" width="160" height="160" loading="lazy" alt="">${esc(name(l, id))}</li>`).join('')}</ul></section>
@@ -99,6 +101,6 @@ export function sitemap(origin, day) {
 }
 export function manifest(slug) {
   const l = LANGS.find(x => SAY[x].slug === slug); if (!l) return null; const S = SAY[l];
-  return { id: '/', name: S.brand, short_name: S.short, description: S.desc, lang: pack(l).html, dir: 'ltr', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait', theme_color: '#d9281f', background_color: '#d9281f', categories: ['games', 'entertainment'],
+  return { id: '/', name: S.brand, short_name: S.short, description: S.desc, lang: pack(l).html, dir: 'ltr', start_url: '/', scope: '/', display: 'standalone', orientation: 'any', theme_color: '#d9281f', background_color: '#d9281f', categories: ['games', 'entertainment'],
     icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: '/icon-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' }, { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
 }

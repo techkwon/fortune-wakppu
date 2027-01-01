@@ -1,5 +1,5 @@
 /* 검색과 링크 미리보기, 게임 소개 쪽(/ko/guide/)에 쓰는 글. 화면 안의 글은 web/lang/에 있다. 별점, 후기, 적중률은 지어내지 않는다 */
-export const DAY = '2026-12-27'; // 글이나 화면을 크게 고친 날. 사이트 지도에 적는다
+export const DAY = '2026-12-29'; // 글이나 화면을 크게 고친 날. 사이트 지도에 적는다
 export const SAY = {
   ko: {
     slug: 'ko', og: 'ko_KR', brand: '포춘 왁뿌', short: '포춘 왁뿌', other: ['Fortune Wakppu', 'わくぷ', '哇噗'],
@@ -10,10 +10,10 @@ export const SAY = {
     h: '2027 신년 운세, 볼을 부숴서 봐요',
     intro: '포춘 왁뿌는 왁스를 입힌 말랑한 볼을 10초 동안 부수고, 부서진 모양으로 운세를 보는 무료 웹 게임이에요. 앱을 깔거나 가입하지 않아도 휴대폰 브라우저에서 바로 해요.',
     how: ['이렇게 해요', ['볼을 누르면 10초가 시작돼요.', '톡톡 두드리고 꾹 눌러 왁스를 벗겨요. 반짝이는 약점을 누르면 더 시원하게 부서져요.', '가장 긴 금, 벗겨진 곳, 조각 수로 모양의 뜻이 정해져요.', '그 뜻으로 점괘가 나와요. 카드나 영상으로 만들어 친구에게 보내요.']],
-    luck: ['볼 수 있는 운세', '2027년 신년 운세는 몇 번이든, 오늘의 운세는 하루 한 번 봐요. 보고 싶은 것을 먼저 골라요.', '오늘의 운세'],
+    luck: ['볼 수 있는 운세', '오늘의 볼은 매일 바뀌어요. 같은 볼로도 말투를 바꿔 여러 번 점괘를 뽑을 수 있어요.', '오늘의 운세'],
     rule: ['왁뿌 풀이법', '이 게임이 재미로 정한 풀이예요. 같은 모양이면 뜻도 늘 같아요.', '가장 긴 금이 뻗은 쪽', '뜻'],
     ball: ['모을 수 있는 볼 77개', '행운의 숫자 7을 두 번 겹쳐 77개예요. 과일, 십이지 동물, 사물, 행운 물건, 잔치 먹거리가 모두 잠든 얼굴로 기다려요. 먼저 열두 띠 볼을 소개할게요.'],
-    faq: ['자주 묻는 말', [['돈이 드나요?', '아니요. 무료예요. 다만 하루에 볼 수 있는 점괘 수가 정해져 있어요.'], ['정말 맞나요?', '웃으려고 보는 점이에요. 모양의 뜻은 게임이 정했고, 글은 AI가 그때그때 새로 써요. 건강이나 돈처럼 중요한 일은 믿을 만한 사람과 이야기해 주세요.'], ['생년월일을 꼭 넣어야 하나요?', '넣지 않아도 돼요. 넣으면 계절별 운과 행운 숫자까지 나와요. 날짜는 휴대폰 밖으로 나가지 않고, 점괘를 쓸 때 띠와 별자리만 보내요.'], ['새 볼은 어떻게 모으나요?', '절반 넘게 벗기면 새 볼이 나와요. 많이 벗길수록 귀한 볼이 잘 나오고, 오늘의 운세에서 부순 볼도 도감에 들어가요.'], ['친구에게 보낼 수 있나요?', '아홉 가지 카드와 세로 영상으로 만들어 저장하거나 보낼 수 있어요. 생년월일은 카드에 넣지 않아요.']]],
+    faq: ['자주 묻는 말', [['돈이 드나요?', '무료예요. 비정상적으로 요청이 몰릴 때만 잠시 제한해요.'], ['정말 맞나요?', '웃으려고 보는 점이에요. 모양의 뜻은 게임이 정했고, 글은 AI가 그때그때 새로 써요. 건강이나 돈처럼 중요한 일은 믿을 만한 사람과 이야기해 주세요.'], ['생년월일을 꼭 넣어야 하나요?', '넣지 않아도 돼요. 넣으면 계절별 운과 행운 숫자까지 나와요. 날짜는 휴대폰 밖으로 나가지 않고, 점괘를 쓸 때 띠와 별자리만 보내요.'], ['새 볼은 어떻게 모으나요?', '절반 이상 벗기면 새 볼이 나와요. 많이 벗길수록 귀한 볼이 잘 나오고, 오늘의 운세에서 부순 볼도 도감에 들어가요.'], ['친구에게 보낼 수 있나요?', '아홉 가지 카드와 세로 영상으로 만들어 저장하거나 보낼 수 있어요. 생년월일은 카드에 넣지 않아요.']]],
     play: '지금 부수러 가기', guide: '게임 소개와 풀이법', langs: '다른 언어', code: '게임 코드 보기',
     lost: ['길을 잘못 굴러왔어요', '이 주소에는 볼이 없어요.', '볼 부수러 가기']
   },
@@ -26,10 +26,10 @@ export const SAY = {
     h: 'Smash a squishy, read your 2027',
     intro: 'Fortune Wakppu is a free browser game. You smash a soft ball coated in wax for 10 seconds, and the shape it breaks into becomes your fortune. There’s no app to install and no account to make.',
     how: ['How to play', ['Press the ball and the 10 seconds begin.', 'Tap and hold to crack off the wax. Hit the glowing weak spot for a bigger break.', 'The longest crack, the bare side and the number of pieces decide what the shape means.', 'Your fortune is written from that meaning. Turn it into a card or a video and send it to a friend.']],
-    luck: ['Fortunes you can read', 'Read your 2027 fortune as often as you like, and today’s fortune once a day. Pick what you want to know first.', 'Today’s fortune'],
+    luck: ['Fortunes you can read', 'A new ball arrives each day. Change the storytelling style for another reading from the same shape.', 'Today’s fortune'],
     rule: ['What the cracks mean', 'We made these meanings up for fun. The same shape always means the same thing.', 'Where the longest crack points', 'Meaning'],
     ball: ['77 balls to collect', 'Why 77? It is lucky seven, twice. Fruits, zodiac animals, little things, lucky charms and party snacks are all waiting, fast asleep. Meet the 12 zodiac balls first.'],
-    faq: ['Questions people ask', [['Does it cost anything?', 'No, it’s free. There’s a limit on how many fortunes can be read each day.'], ['Is it accurate?', 'It’s here to make you smile. The game made up what each shape means, and an AI writes a new fortune every time. For health, money or big life choices, please talk to someone you trust.'], ['Do I have to enter my birthday?', 'No. If you do, you also get a season-by-season reading and a lucky number. The date never leaves your phone; only your zodiac animal and star sign are sent to write the fortune.'], ['How do I get new balls?', 'Peel more than half of the wax and a new ball appears. The more you peel, the better your chance of a rare one. Balls you smash for today’s fortune join your collection too.'], ['Can I share it?', 'Yes. There are nine card styles and a vertical video to save or send. Your birthday never appears on them.']]],
+    faq: ['Questions people ask', [['Does it cost anything?', 'It’s free. Unusual bursts of requests may be paused briefly.'], ['Is it accurate?', 'It’s here to make you smile. The game made up what each shape means, and an AI writes a new fortune every time. For health, money or big life choices, please talk to someone you trust.'], ['Do I have to enter my birthday?', 'No. If you do, you also get a season-by-season reading and a lucky number. The date never leaves your phone; only your zodiac animal and star sign are sent to write the fortune.'], ['How do I get new balls?', 'Peel at least half of the wax and a new ball appears. The more you peel, the better your chance of a rare one. Balls you smash for today’s fortune join your collection too.'], ['Can I share it?', 'Yes. There are nine card styles and a vertical video to save or send. Your birthday never appears on them.']]],
     play: 'Go smash one', guide: 'About the game and its readings', langs: 'Other languages', code: 'See the code',
     lost: ['This one rolled away', 'There’s no ball at this address.', 'Go smash a ball']
   },
@@ -42,10 +42,10 @@ export const SAY = {
     h: '2027年の運勢は、ボールをこわして占おう',
     intro: 'わくぷは、ワックスでおおったやわらかいボールを10秒間こわし、割れた形で運勢を占う無料のブラウザゲームです。アプリも登録もいりません。',
     how: ['遊び方', ['ボールを押すと10秒が始まります。', 'トントンたたいて、ぎゅっと押して、ワックスをはがします。光る弱点をねらうと大きく割れます。', 'いちばん長いひび、はがれた所、かけらの数で、形の意味が決まります。', 'その意味から占いが出ます。カードや動画にして友だちに送れます。']],
-    luck: ['占える運勢', '2027年の運勢は何度でも、今日の運勢は1日1回占えます。知りたいことを先にえらびます。', '今日の運勢'],
+    luck: ['占える運勢', '今日のボールは毎日変わります。同じ形でも語り口を変えて何度でも占えます。', '今日の運勢'],
     rule: ['わくぷの読み方', 'このゲームが遊びで決めた読み方です。同じ形なら、意味もいつも同じです。', 'いちばん長いひびの向き', '意味'],
     ball: ['集められる77個のボール', 'ラッキーセブンを二つ重ねて77個です。くだもの、十二支の動物、小物、縁起物、お祝いの食べ物が、みんな眠って待っています。まずは十二支のボールをご紹介します。'],
-    faq: ['よくある質問', [['お金はかかりますか？', 'いいえ、無料です。ただし、1日に占える数には限りがあります。'], ['本当に当たりますか？', '笑うための占いです。形の意味はゲームが決めたもので、文章はAIが毎回あたらしく書きます。健康やお金など大事なことは、信頼できる人に相談してください。'], ['生年月日は必要ですか？', '入れなくても占えます。入れると季節ごとの運とラッキーナンバーも出ます。日付は端末の外に出ず、占いを書くときに送るのは干支と星座だけです。'], ['新しいボールはどう集めますか？', '半分より多くはがすと、新しいボールが出ます。たくさんはがすほど、めずらしいボールが出やすくなります。今日の運勢でこわしたボールも図鑑に入ります。'], ['友だちに送れますか？', '9種類のカードと縦長の動画を、保存したり送ったりできます。生年月日はのりません。']]],
+    faq: ['よくある質問', [['お金はかかりますか？', '無料です。不自然な連続リクエストは一時的に制限されることがあります。'], ['本当に当たりますか？', '笑うための占いです。形の意味はゲームが決めたもので、文章はAIが毎回あたらしく書きます。健康やお金など大事なことは、信頼できる人に相談してください。'], ['生年月日は必要ですか？', '入れなくても占えます。入れると季節ごとの運とラッキーナンバーも出ます。日付は端末の外に出ず、占いを書くときに送るのは干支と星座だけです。'], ['新しいボールはどう集めますか？', '半分以上はがすと、新しいボールが出ます。たくさんはがすほど、めずらしいボールが出やすくなります。今日の運勢でこわしたボールも図鑑に入ります。'], ['友だちに送れますか？', '9種類のカードと縦長の動画を、保存したり送ったりできます。生年月日はのりません。']]],
     play: 'さっそくこわす', guide: 'ゲームの紹介と読み方', langs: 'ほかの言語', code: 'コードを見る',
     lost: ['ちがう所へ転がってきました', 'この住所にボールはありません。', 'ボールをこわしに行く']
   },
@@ -58,10 +58,10 @@ export const SAY = {
     h: '2027年的运势，砸开一颗球来看',
     intro: '哇噗是一款免费的网页小游戏。用10秒砸碎裹着蜡的软软球，再从碎掉的形状看运势。不用下载，也不用注册。',
     how: ['玩法', ['按一下球，10秒就开始了。', '轻轻敲，再用力按，把蜡敲掉。瞄准发光的弱点，会碎得更痛快。', '最长的裂纹、露出来的一边和碎片的数量，决定形状的意思。', '运势就从这个意思写出来。可以做成卡片或视频发给朋友。']],
-    luck: ['可以看的运势', '2027年运势想看几次都行，今日运势每天一次。先选想看的内容。', '今日运势'],
+    luck: ['可以看的运势', '每天都有新球。也可以换个口吻，用同一个形状重新解签。', '今日运势'],
     rule: ['哇噗的读法', '这是游戏为了好玩定下的读法。形状一样，意思就一样。', '最长裂纹指的方向', '意思'],
     ball: ['可以收集的77颗球', '幸运数字7叠两次，就是77颗。水果、十二生肖、小物件、吉祥物和节日点心都睡着了，等你来叫醒。先来认识十二生肖球。'],
-    faq: ['常见问题', [['要花钱吗？', '不用，免费。不过每天能看的运势数量有限。'], ['准不准？', '这是让人笑一笑的占卜。形状的意思由游戏决定，文字由AI每次重新写。健康、金钱这类重要的事，请和信得过的人商量。'], ['一定要填生日吗？', '不填也可以看。填了会多出四季运势和幸运数字。日期不会离开你的手机，写运势时只会发送生肖和星座。'], ['怎么得到新球？', '敲掉一半以上的蜡，就会出现新球。敲得越多，越容易遇到稀有的球。看今日运势时砸的球也会进图鉴。'], ['可以发给朋友吗？', '可以。有九种卡片和竖版视频，能保存也能发送。上面不会出现生日。']]],
+    faq: ['常见问题', [['要花钱吗？', '免费。短时间内出现大量异常请求时会暂时限流。'], ['准不准？', '这是让人笑一笑的占卜。形状的意思由游戏决定，文字由AI每次重新写。健康、金钱这类重要的事，请和信得过的人商量。'], ['一定要填生日吗？', '不填也可以看。填了会多出四季运势和幸运数字。日期不会离开你的手机，写运势时只会发送生肖和星座。'], ['怎么得到新球？', '敲掉一半以上的蜡，就会出现新球。敲得越多，越容易遇到稀有的球。看今日运势时砸的球也会进图鉴。'], ['可以发给朋友吗？', '可以。有九种卡片和竖版视频，能保存也能发送。上面不会出现生日。']]],
     play: '现在就去砸', guide: '游戏介绍和读法', langs: '其他语言', code: '查看代码',
     lost: ['滚错地方了', '这个地址没有球。', '去砸球']
   },
@@ -74,10 +74,10 @@ export const SAY = {
     h: '2027年的運勢，敲開一顆球來看',
     intro: '哇噗是一款免費的網頁小遊戲。用10秒敲碎裹著蠟的軟軟球，再從碎掉的形狀看運勢。不用下載，也不用註冊。',
     how: ['玩法', ['按一下球，10秒就開始了。', '輕輕敲，再用力按，把蠟敲掉。瞄準發光的弱點，會碎得更痛快。', '最長的裂紋、露出來的一邊和碎片的數量，決定形狀的意思。', '運勢就從這個意思寫出來。可以做成卡片或影片傳給朋友。']],
-    luck: ['可以看的運勢', '2027年運勢想看幾次都行，今日運勢每天一次。先選想看的內容。', '今日運勢'],
+    luck: ['可以看的運勢', '每天都有新球。也可以換個口吻，用同一個形狀重新解籤。', '今日運勢'],
     rule: ['哇噗的讀法', '這是遊戲為了好玩定下的讀法。形狀一樣，意思就一樣。', '最長裂紋指的方向', '意思'],
     ball: ['可以收集的77顆球', '幸運數字7疊兩次，就是77顆。水果、十二生肖、小物件、吉祥物和節慶點心都睡著了，等你來叫醒。先來認識十二生肖球。'],
-    faq: ['常見問題', [['要花錢嗎？', '不用，免費。不過每天能看的運勢數量有限。'], ['準不準？', '這是讓人笑一笑的占卜。形狀的意思由遊戲決定，文字由AI每次重新寫。健康、金錢這類重要的事，請和信得過的人商量。'], ['一定要填生日嗎？', '不填也可以看。填了會多出四季運勢和幸運數字。日期不會離開你的手機，寫運勢時只會送出生肖和星座。'], ['怎麼得到新球？', '敲掉一半以上的蠟，就會出現新球。敲得越多，越容易遇到稀有的球。看今日運勢時敲的球也會進圖鑑。'], ['可以傳給朋友嗎？', '可以。有九種卡片和直式影片，能儲存也能傳送。上面不會出現生日。']]],
+    faq: ['常見問題', [['要花錢嗎？', '免費。短時間內出現大量異常請求時，會暫時限制使用。'], ['準不準？', '這是讓人笑一笑的占卜。形狀的意思由遊戲決定，文字由AI每次重新寫。健康、金錢這類重要的事，請和信得過的人商量。'], ['一定要填生日嗎？', '不填也可以看。填了會多出四季運勢和幸運數字。日期不會離開你的手機，寫運勢時只會送出生肖和星座。'], ['怎麼得到新球？', '敲掉一半以上的蠟，就會出現新球。敲得越多，越容易遇到稀有的球。看今日運勢時敲的球也會進圖鑑。'], ['可以傳給朋友嗎？', '可以。有九種卡片和直式影片，能儲存也能傳送。上面不會出現生日。']]],
     play: '現在就去敲', guide: '遊戲介紹和讀法', langs: '其他語言', code: '查看程式碼',
     lost: ['滾錯地方了', '這個地址沒有球。', '去敲球']
   }

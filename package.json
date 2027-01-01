@@ -9,17 +9,13 @@
     "build": "node build.mjs",
     "deploy": "wrangler deploy",
     "dev": "node build.mjs && wrangler dev",
-    "test": "node build.mjs && node test/server.mjs"
+    "test": "node build.mjs && node --test test/proof.mjs test/progress.mjs test/score.mjs test/locales.mjs test/creator.mjs && node test/server.mjs"
   },
   "dependencies": { "@anthropic-ai/sdk": "1.25.0" },
   "devDependencies": { "wrangler": "4.177.0" },
   "cloudflare": {
     "bindings": {
       "ANTHROPIC_API_KEY": { "description": "여기에 Anthropic API 키만 붙여 넣으세요. 키는 [Claude Console](https://platform.claude.com/)에서 만들어요. 화면이나 코드에는 나오지 않아요. / Paste your Anthropic API key here." },
-      "DAY_MAX": { "description": "하루에 볼 수 있는 점괘 수(모두 합쳐서). 그대로 두어도 돼요. / Fortunes per day, everyone combined." },
-      "PERSON_MAX": { "description": "한 기기가 하루에 볼 수 있는 점괘 수. 그대로 두어도 돼요." },
-      "PLACE_MAX": { "description": "한 인터넷(학교 와이파이처럼 같이 쓰는 곳)의 하루 점괘 수. 그대로 두어도 돼요." },
-      "MINUTE_MAX": { "description": "한 인터넷의 1분 점괘 수. 그대로 두어도 돼요." },
       "OPEN": { "description": "1이면 점괘를 봐요. 0으로 바꾸면 점괘만 쉬어요. 그대로 두어도 돼요." },
       "GOOGLE_FILE": { "description": "비워 두세요. 나중에 구글 검색에 등록할 때 써요." },
       "NAVER_FILE": { "description": "비워 두세요. 나중에 네이버 검색에 등록할 때 써요." },
