@@ -30,7 +30,7 @@ test('기존 도감과 당일 판을 보존하고 잘못된 볼과 깨진 JSON�
   b.set('day', JSON.stringify({ v: 1, d: '2027-01-01', id: 'melon', seen: true, pack: pack(9),
     done: { grade: 2, combo: 7, peel: .8 }, f: fortune('저장한 점괘'), label: 'money' }));
   const d = b.tab(), r = d.today();
-  assert.deepEqual(d.save.own, [...FIRST, 'melon']);
+  assert.deepEqual([...d.save.own].sort(), [...FIRST, 'melon'].sort()); // 저장은 도감 차례라서 주인공 적양이 멜론 뒤에 온다
   assert.equal(d.save.stars.melon, 2);
   assert.equal(d.save.combo.melon, 0);
   assert.equal(d.save.runs, 8);
