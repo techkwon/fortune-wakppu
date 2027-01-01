@@ -77,6 +77,9 @@ test('점괘의 이야깃거리는 고른 운세에서만 둘을 뽑고, 직접 
       const { hook, whens } = W.t.ask;
       assert.deepEqual(Object.keys(hook).sort(), ['all', 'health', 'love', 'money'], id);
       assert.equal(whens.length, 12);
+      const { show } = W.t.ask;
+      assert.ok(show.length > 2 && show.every(x => x.length === 4), id);
+      assert.equal(new Set(Array.from({ length: 40 }, (_, seed) => show.findIndex(x => F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf('all'), day: null }).includes(x[3])))).size, show.length, id);
       for (const list of Object.values(hook)) assert.equal(new Set(list).size, 16, id);
       const day = { m: 1, d: 1, week: W.t.day.week[5], off: false, part: 1, last: '' };
       for (const topic of Object.keys(hook)) for (const period of [null, day]) {
