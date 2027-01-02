@@ -67,34 +67,37 @@ test('모든 언어의 선택한 말투와 반전 요청을 2027·오늘 프롬�
   } finally { W.use(original); }
 });
 
-test('점괘의 이야깃거리는 고른 운세에서만 둘을 뽑고, 직접 적은 주제에는 넣지 않는다', () => {
+test('점괘의 버릇과 줄거리는 고른 운세에서만 짝을 맞춰 하나를 뽑고, 직접 적은 주제에는 넣지 않는다', () => {
   const require = createRequire(import.meta.url);
   const { Game, readShape } = require('../web/core.js'), F = require('../web/fortune.js');
   const shape = readShape(new Game(BALLS[0], 343), 'all'), original = W.lang;
   try {
     for (const { id } of W.LANGS) {
       W.use(id);
-      const { hook, whens } = W.t.ask;
+      const { hook, turn, whens } = W.t.ask;
       assert.deepEqual(Object.keys(hook).sort(), ['all', 'health', 'love', 'money'], id);
       assert.equal(whens.length, 12);
       const { show } = W.t.ask;
       assert.ok(show.length > 2 && show.every(x => x.length === 4), id);
       assert.equal(new Set(Array.from({ length: 40 }, (_, seed) => show.findIndex(x => F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf('all'), day: null }).includes(x[3])))).size, show.length, id);
-      for (const list of Object.values(hook)) assert.equal(new Set(list).size, 16, id);
+      assert.deepEqual(Object.keys(turn).sort(), Object.keys(hook).sort(), id);
+      for (const list of [...Object.values(hook), ...Object.values(turn)]) { assert.equal(list.length, 16, id); assert.equal(new Set(list).size, 16, id); }
+      for (const x of Object.values(turn).flat()) { for (const k of ['fear', 'care', 'big', 'trust']) assert.doesNotMatch(x, W.t.ask.bad[k], id); assert.doesNotMatch(x, W.t.ask.shape, id); }
       const day = { m: 1, d: 1, week: W.t.day.week[5], off: false, part: 1, last: '' };
       for (const topic of Object.keys(hook)) for (const period of [null, day]) {
         const seen = new Set();
         for (let seed = 1; seed < 60; seed++) {
           const message = F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf(topic), day: period });
-          const row = hook[topic].filter(x => message.includes(x + ' / ') || message.includes(' / ' + x));
-          assert.equal(row.length, 2, id + '/' + topic + '/' + seed);
+          const row = turn[topic].flatMap((x, i) => message.includes(x) ? [i] : []);
+          assert.equal(row.length, 1, id + '/' + topic + '/' + seed);
+          assert.ok(message.includes(hook[topic][row[0]]), id + '/' + topic + '/' + seed);
           row.forEach(x => seen.add(x));
           assert.doesNotMatch(message, /undefined|NaN|\[object Object\]/);
         }
         assert.ok(seen.size > 12, id + '/' + topic);
       }
       const free = F.prompt(shape, BALLS[0], { topic: { ...F.topicOf('free'), text: id === 'ko' ? '우리 집 고양이' : id === 'en' ? 'my cat' : '猫' }, day: null });
-      assert.ok(Object.values(hook).flat().every(x => !free.includes(x + ' / ')), id);
+      assert.ok([...Object.values(hook), ...Object.values(turn)].flat().every(x => !free.includes(x)), id);
       assert.doesNotMatch(free, /undefined|NaN|\[object Object\]/);
     }
     W.use('ko');
