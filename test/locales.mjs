@@ -79,7 +79,7 @@ export function sample(lang, n = 3, daily = false, born = false) {
   const fields = daily ? ['mood', 'people', 'task', 'rest'] : ['spring', 'summer', 'fall', 'winter'];
   const details = Object.fromEntries(fields.map((key, k) => [key, (daily ? t.day : t.year)[k]]));
   return {
-    head: t.head[i], lines: rows(t.lines), item: t.item, next: rows(t.next),
+    lines: rows(t.lines), head: t.head[i], item: t.item, next: rows(t.next),
     sum: t.sum[i], when: t.when[i], mate: t.mate, todo: t.todo,
     ...(born ? { me: t.me, ...details } : {})
   };
