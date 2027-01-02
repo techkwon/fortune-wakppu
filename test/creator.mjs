@@ -78,8 +78,8 @@ test('점괘의 버릇과 줄거리는 고른 운세에서만 짝을 맞춰 하�
       assert.deepEqual(Object.keys(hook).sort(), ['all', 'health', 'love', 'money'], id);
       assert.equal(whens.length, 12);
       const { show } = W.t.ask;
-      assert.ok(show.length > 2 && show.every(x => x.length === 4), id);
-      assert.equal(new Set(Array.from({ length: 40 }, (_, seed) => show.findIndex(x => F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf('all'), day: null }).includes(x[3])))).size, show.length, id);
+      assert.ok(show.length > 2 && show.every(x => x.length === 3), id);
+      assert.equal(new Set(Array.from({ length: 40 }, (_, seed) => show.findIndex(x => F.prompt({ ...shape, seed }, BALLS[0], { topic: F.topicOf('all'), day: null }).includes(x[2])))).size, show.length, id);
       assert.deepEqual(Object.keys(turn).sort(), Object.keys(hook).sort(), id);
       for (const list of [...Object.values(hook), ...Object.values(turn)]) { assert.equal(list.length, 16, id); assert.equal(new Set(list).size, 16, id); }
       for (const x of Object.values(turn).flat()) { for (const k of ['fear', 'care', 'big', 'trust']) assert.doesNotMatch(x, W.t.ask.bad[k], id); assert.doesNotMatch(x, W.t.ask.shape, id); }
