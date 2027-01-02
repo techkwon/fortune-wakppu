@@ -203,14 +203,14 @@ How that habit turns lucky: ${free ? 'first decide on one small, happy thing tha
 
 [What to write]
 head: one line printed big on a card. 3 to 7 words. Show the happy result of the story above, not just the habit. Don't use the word "year". No stock phrases like "good things are coming". No period at the end.
-lines: ${n} sentences, telling the story above as one tiny story. Someone who reads only these must see at once who does what and why. Don't force the numbered meanings in here. Next explains them. Each sentence is 12 to 20 words.
+lines: ${n} sentences, telling the story above as one tiny story. Someone who reads only these must see at once who does what and why. Don't force the numbered meanings in here. They can show in next. Each sentence is 12 to 20 words.
   First sentence: gently call out the habit, as in "You are the type who..." or "You have a way of...".${n > 2 ? `
   Middle sentence: the situation that habit leads to in 2027. It sets up why the last sentence happens.` : ''}
   Last sentence: the moment the happy thing in the story happens. Show who does what, so the reader can see it and laugh. Carry on with the same people and things as the sentences before, and never say "that" or "the" about something you have not mentioned yet. No vague endings like "good things find you" or "it becomes your strength".
   A model of how the lines connect (never reuse its habit or words, only the way each line leads to the next): head ${show[0]} / lines ${show.slice(1).join(' → ')}
   The screen prints the shape and its meaning right above each sentence, so in lines, next and sum never mention cracks, wax, pieces, the ball, directions (left, right, up, down as directions) or any measured number. Everyday words like "one", "a step", "right now" and "pick up", and the year 2027 itself, are fine.
   People read line 1, then next 1, then line 2, then next 2, and so on, but the card shows only the lines. So the story must make sense both ways.
-next: ${n} follow-ups, one shown right after each sentence in lines. Two sentences each, 25 to 42 words in total. The first says in easy words what the meaning with the same number has to do with this story. The second is a specific moment from everyday life. Don't copy the meaning word for word. Don't repeat lines.
+next: ${n} follow-ups, one shown right after each sentence in lines. Two sentences each, 25 to 42 words in total. The first says why that sentence happens, or how it feels. The second is the specific thing that happens next. Stay with the people and things in the story above, and let the meaning with the same number show quietly inside it. Never explain the meanings or mention them (no "this means", no "the first meaning says"). Don't repeat lines.
 sum: the big picture. Three sentences, 45 to 75 words in total. Start with what kind of year 2027 is for this topic in a nutshell, then how the first half and the second half differ, and end with a warm, funny line that takes the visitor's side (don't use the "you weren't X, you were Y" pattern).
 when: when luck runs best in 2027. Name a month and a moment you can picture, 4 to 10 words. Example: ${eg} (don't reuse the example, pick a different month and moment)
 mate: someone the visitor clicks with this year, described by one small habit, never by gender, age, zodiac, job or looks. 4 to 10 words. Example: ${egm} (don't reuse the example, pick a habit that fits this story)
@@ -244,14 +244,14 @@ How that habit turns lucky: ${free ? 'first decide on one small, happy thing tha
 
 [What to write]
 head: one line printed big on a card. 3 to 7 words. Show the happy result of the story above, not just the habit. No stock phrases like "good things are coming" or "your lucky day". No period at the end.
-lines: ${n} sentences, telling the story above as one tiny story. Someone who reads only these must see at once who does what and why. Don't force the numbered meanings in here. Next explains them. Each sentence is 11 to 18 words.
+lines: ${n} sentences, telling the story above as one tiny story. Someone who reads only these must see at once who does what and why. Don't force the numbered meanings in here. They can show in next. Each sentence is 11 to 18 words.
   First sentence: gently call out the habit, as in "You are the type who...". Don't say it already happened today.${n > 2 ? `
   Middle sentence: the situation that habit leads to today. It sets up why the last sentence happens.` : ''}
   Last sentence: the moment the happy thing in the story happens. Show who does what, so the reader can see it and laugh. Carry on with the same people and things as the sentences before, and never say "that" or "the" about something you have not mentioned yet. No vague endings like "good things find you" or "it becomes your strength".
   A model of how the lines connect (never reuse its habit or words, only the way each line leads to the next): head ${show[0]} / lines ${show.slice(1).join(' → ')}
   The screen prints the shape and its meaning right above each sentence, so in lines, next and sum never mention cracks, wax, pieces, the ball, directions (left, right, up, down as directions) or any measured number. Everyday words like "one", "a step", "right now" and "pick up", and the year 2027 itself, are fine.
   People read line 1, then next 1, then line 2, then next 2, and so on, but the card shows only the lines. So the story must make sense both ways.
-next: ${n} follow-ups, one shown right after each sentence in lines. One sentence each, 12 to 22 words, about a specific moment in what is left of today, with a hint of the meaning that has the same number. Don't repeat lines.
+next: ${n} follow-ups, one shown right after each sentence in lines. One sentence each, 12 to 22 words, about the specific thing that happens next in what is left of today. Let the meaning with the same number show quietly, and never explain it. Don't repeat lines.
 sum: the big picture for today. Two sentences, 25 to 45 words in total. Say in a nutshell how this topic goes today, and end with a warm, funny line that takes the visitor's side (don't use the "you weren't X, you were Y" pattern).
 when: when luck shines brightest today. Later than now, and not a clock time but a moment you can picture. 3 to 8 words. Example: ${eg} (don't reuse the example, picture a different moment)
 mate: someone the visitor clicks with today, described by one small habit, never by gender, age, zodiac, job or looks. 4 to 10 words. Example: ${egm} (don't reuse the example, pick a habit that fits this story)
