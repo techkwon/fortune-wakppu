@@ -41,9 +41,9 @@
     const c = { free, topic: { luck: topic.luck, about: day && topic.id === 'all' ? WORDS.t.topics.all.today : topic.about }, wish: free ? wash(topic.text) : '', ball: ball.name, shape: READING.shape(r).name, facts: facts(r), n, born, tone: T.tone[tone % T.tone.length], hook: free ? '' : hook, turn, show: n > 2 ? T.show[pick(6) % T.show.length] : T.show[pick(6) % T.show.length].filter((_, i) => i !== 1), easy, recent: old, day, now: day && T.now[day.part], dots: facts(r).map((_, i) => `"${i + 1}":"..."`).join(','), eg: (day ? T.whend : T.whens)[pick(4) % (day ? T.whend : T.whens).length], egm: T.mates[pick(5) % T.mates.length] };
     c.rules = T.twist + '\n' + T.rules(c); return day ? T.daily(c) : T.yearly(c);
   }
-  function form(n, { born = null, day = null, free = false } = {}) { // Claude의 답이 지킬 틀(JSON 스키마). 문장 수와 칸의 차례를 여기서 정해 두면 앞부분이 늘 먼저 오고 빠지는 글이 없다
+  function form(n, { born = null, day = null, free = false } = {}) { // Claude의 답이 지킬 틀(JSON 스키마). 문장 수와 칸의 차례를 여기서 정해 두면 앞부분이 늘 먼저 오고 빠지는 글이 없다. 제목은 세 문장 다음에 쓰게 한다. 먼저 쓰게 하면 내용과 어긋나기 쉽다
     const L = A().aim(day), S = k => ({ type: 'string', description: L[k] || L.year }), box = p => ({ type: 'object', properties: p, required: Object.keys(p), additionalProperties: false }), rows = k => box(Object.fromEntries(Array.from({ length: n }, (_, i) => [String(i + 1), S(k)])));
-    const o = box({ head: S('head'), lines: rows('line'), item: S('item'), next: rows('next'), ...Object.fromEntries(['sum', 'when', 'mate', 'todo', ...(born ? ['me', ...(day ? ['mood', 'people', 'task', 'rest'] : ['spring', 'summer', 'fall', 'winter'])] : [])].map(k => [k, S(k)])) });
+    const o = box({ lines: rows('line'), head: S('head'), item: S('item'), next: rows('next'), ...Object.fromEntries(['sum', 'when', 'mate', 'todo', ...(born ? ['me', ...(day ? ['mood', 'people', 'task', 'rest'] : ['spring', 'summer', 'fall', 'winter'])] : [])].map(k => [k, S(k)])) });
     return free ? { anyOf: [o, box({ care: { type: 'boolean' } }), box({ no: { type: 'boolean' } })] } : o;
   }
   const rows = x => Array.isArray(x) ? x : x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]) : []; // {"1":"...","2":"..."}도 ["...","..."]도 받는다
